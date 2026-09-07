@@ -44,7 +44,7 @@ function normaliseForRisk(value) {
     .normalize('NFKC')
     .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')
     .replace(/[‘’]/g, "'")
-    .replace(/([a-z])\1{2,}/gi, '$1$1');
+    .replace(/([a-z])\1{2,}/gi, '$1');
 }
 
 function redactSensitive(value, max = 1200) {
