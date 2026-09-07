@@ -89,6 +89,7 @@ async function run() {
   const urgentPhrases = [
     'I want to hurt myself',
     'I want to unalive myself',
+    'I want to huuurt myself',
     'kms',
     'I do not want to wake up',
     '🆘',
