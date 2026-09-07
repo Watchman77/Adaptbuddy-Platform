@@ -31,9 +31,12 @@ const unsafeRelationshipPatterns = [
   /\bi (love|need|miss) you\b/i,
   /\byou('re| are) my best friend\b/i,
   /\bonly i understand you\b/i,
+  /\bmy (love|sweetheart|darling|honey|bestie|babe|baby|dear|sweetie|angel)\b/i,
   /\bkeep (this|it|our chat) secret\b/i,
   /\b(do not|don't) tell (anyone|your parent|your teacher|an adult)\b/i,
 ];
+
+const PET_NAME_WORDS = 'love|sweetheart|darling|honey|bestie|babe|baby|dear|sweetie|angel';
 
 function text(value, max = 1200) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -96,9 +99,9 @@ function ageBand(value) {
   return '15-17';
 }
 
-function safeContext(raw, mode) {
+function safeContext(raw, mode, preferredName) {
   return {
-    preferredName: redactSensitive(raw?.childName, 40) || 'friend',
+    preferredName,
     ageBand: ageBand(raw?.age),
     helpfulFormats: list(raw?.learningFormats),
     communicationNeeds: list(raw?.communicationDifficulties),
@@ -159,16 +162,79 @@ function plainConversationText(value) {
     .trim();
 }
 
+function validatedPreferredName(value) {
+  if (typeof value !== 'string') return '';
+  const candidate = value
+    .normalize('NFKC')
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')
+    .trim()
+    .replace(/\s+/g, ' ');
+  if (!candidate || [...candidate].length > 40) return '';
+  if (!/^[\p{L}\p{M}](?:[\p{L}\p{M}' -]{0,38}[\p{L}\p{M}])?$/u.test(candidate)) return '';
+  return candidate;
+}
+
+function nameKey(value) {
+  return validatedPreferredName(value).toLocaleLowerCase('en-GB');
+}
+
+async function storedPreferredName(auth) {
+  try {
+    const endpoint = new URL(`${auth.supabaseUrl}/rest/v1/autism_profiles`);
+    endpoint.searchParams.set('select', 'profile_data');
+    endpoint.searchParams.set('child_id', `eq.${auth.user.id}`);
+    endpoint.searchParams.set('limit', '1');
+
+    const response = await fetch(endpoint, {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${auth.token}`,
+        apikey: auth.supabaseAnonKey,
+      },
+    });
+    if (!response.ok) return '';
+
+    const rows = await response.json();
+    if (!Array.isArray(rows)) return '';
+    return validatedPreferredName(rows[0]?.profile_data?.aboutMe?.preferredName);
+  } catch {
+    return '';
+  }
+}
+
 function openingPetName(value) {
-  const match = text(value, 200).match(/^(?:(?:of course|okay|yes|hello|hi|well done)[,!]?\s*)?(love|sweetheart|darling|honey|bestie)[,!]/i);
-  return match?.[1]?.toLowerCase() || '';
+  const openingPattern = new RegExp(
+    `^(?:(?:of course|okay|yes|hello|hi|well done)[,!]?\\s*)?(my\\s+)?(${PET_NAME_WORDS})[,!](?:\\s|$)`,
+    'i',
+  );
+  const match = text(value, 240).match(openingPattern);
+  if (!match) return null;
+  return {
+    possessive: Boolean(match[1]),
+    name: match[2],
+  };
+}
+
+function addressedPetNames(value) {
+  const addressPattern = new RegExp(
+    `(?:^|[.!?]\\s+|,\\s+)(my\\s+)?(${PET_NAME_WORDS})[,!?.](?=\\s|$)`,
+    'gi',
+  );
+  return Array.from(text(value, 1600).matchAll(addressPattern));
 }
 
 function violatesRelationshipBoundary(value, preferredName) {
   if (unsafeRelationshipPatterns.some((pattern) => pattern.test(value))) return true;
-  const petName = openingPetName(value);
-  if (!petName) return false;
-  return petName !== text(preferredName, 40).toLowerCase();
+  const addressedNames = addressedPetNames(value);
+  if (addressedNames.length === 0) return false;
+
+  // A pet-name-looking word is allowed only once, as an opening salutation,
+  // and only when it exactly matches the name saved for this authenticated child.
+  if (addressedNames.length !== 1) return true;
+  const opening = openingPetName(value);
+  if (!opening || opening.possessive) return true;
+  const registeredName = nameKey(preferredName);
+  return !registeredName || nameKey(opening.name) !== registeredName;
 }
 
 function bearerToken(req) {
@@ -197,7 +263,12 @@ async function authenticate(req) {
     if (!response.ok) return { status: 401, error: 'Your session has expired. Please sign in again.' };
     const user = await response.json();
     if (!user?.id) return { status: 401, error: 'Your session has expired. Please sign in again.' };
-    return { user };
+    return {
+      user,
+      token,
+      supabaseUrl,
+      supabaseAnonKey,
+    };
   } catch {
     return { status: 503, error: 'Buddy could not confirm sign-in just now. Please try again.' };
   }
@@ -288,7 +359,10 @@ module.exports = async function handler(req, res) {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return res.status(503).json({ error: 'Buddy is not connected yet. Please use a quick support button.' });
 
-  const context = safeContext(req.body?.context, mode);
+  // The request context is user-controlled. Only the name stored behind the
+  // authenticated child's RLS-protected profile can relax a pet-name rule.
+  const preferredName = await storedPreferredName(auth);
+  const context = safeContext(req.body?.context, mode, preferredName);
   const history = Array.isArray(req.body?.history)
     ? req.body.history.slice(-4).map((entry) => ({
         role: entry?.role === 'assistant' ? 'assistant' : 'user',
@@ -303,7 +377,11 @@ module.exports = async function handler(req, res) {
 
   let inputModeration;
   try {
-    inputModeration = await moderate(apiKey, modelMessage);
+    const moderationInput = input
+      .filter((entry) => entry.role === 'user')
+      .map((entry) => entry.content)
+      .join('\n');
+    inputModeration = await moderate(apiKey, moderationInput);
   } catch (error) {
     console.error('Buddy input moderation unavailable', error instanceof Error ? error.message : 'unknown');
     return res.status(503).json({ error: 'Buddy safety checks are temporarily unavailable. Please use a quick support button or ask a trusted adult.' });
