@@ -27,15 +27,16 @@ describe('neuroDashboardContent availability', () => {
     )).toBe(false);
   });
 
-  it('offers the in-place and bridged Dysgraphia activities for daily practice', () => {
+  it('offers the three implemented Dysgraphia activities with deterministic daily rotation', () => {
     expect(getDailyActivitiesForNeuro('dysgraphia', 1).map((activity) => activity.id)).toEqual([
+      'dysgraphia-trace-path',
       'dysgraphia-word-bank',
-      'dysgraphia-voice-story',
     ]);
     expect(getAllActivitiesForNeuro('dysgraphia').filter(
       (activity) => isTrackableDailyActivity(activity),
     ).map((activity) => activity.id)).toEqual([
       'dysgraphia-voice-story',
+      'dysgraphia-trace-path',
       'dysgraphia-word-bank',
     ]);
   });
