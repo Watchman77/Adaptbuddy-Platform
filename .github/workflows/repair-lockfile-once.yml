@@ -1,0 +1,80 @@
+name: Prepare verified lockfile repair (one-off)
+
+on:
+  push:
+    branches:
+      - codex/grant-ready-neuro-tools-batch-2
+    paths:
+      - .github/workflows/repair-lockfile-once.yml
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-lockfile:
+    if: github.repository == 'Watchman77/Adaptbuddy-Platform' && github.ref == 'refs/heads/codex/grant-ready-neuro-tools-batch-2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only this temporary preparation job can create an inert Git blob.
+    # It never commits, moves a branch, or runs on PRs/production.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generate lockfile without executing dependency scripts
+        run: |
+          cp package-lock.json "$RUNNER_TEMP/original-lock.json"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Verify dependency invariants and prepare inert blob
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const assert = require('node:assert/strict');
+          const path = require('path');
+          const before = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'original-lock.json'), 'utf8'));
+          const content = fs.readFileSync('package-lock.json', 'utf8');
+          const after = JSON.parse(content);
+          const { packages: oldPackages, ...oldMeta } = before;
+          const { packages: newPackages, ...newMeta } = after;
+          assert.deepStrictEqual(newMeta, oldMeta, 'Root lockfile metadata changed');
+          const stripPeer = ({ peer, ...value }) => value;
+          let metadataRepairs = 0;
+          for (const [key, value] of Object.entries(oldPackages)) {
+            assert.ok(newPackages[key], `Existing dependency removed: ${key}`);
+            assert.deepStrictEqual(stripPeer(newPackages[key]), stripPeer(value), `Dependency changed beyond peer metadata: ${key}`);
+            if (value.peer !== newPackages[key].peer) metadataRepairs++;
+          }
+          const added = Object.keys(newPackages).filter(key => !(key in oldPackages));
+          assert.deepStrictEqual(added, ['node_modules/tailwindcss/node_modules/yaml']);
+          const yaml = newPackages[added[0]];
+          assert.equal(yaml.version, '2.9.0');
+          assert.equal(yaml.resolved, 'https://registry.npmjs.org/yaml/-/yaml-2.9.0.tgz');
+          assert.equal(yaml.integrity, 'sha512-2AvhNX3mb8zd6Zy7INTtSpl1F15HW6Wnqj0srWlkKLcpYl/gMIMJiyuGq2KeI2YFxUPjdlB+3Lc10seMLtL4cA==');
+          console.log(`Verified ${metadataRepairs} peer-metadata repairs and the missing yaml entry; existing versions and integrity values unchanged.`);
+          (async () => {
+            assert.equal(process.env.GITHUB_REPOSITORY, 'Watchman77/Adaptbuddy-Platform');
+            assert.equal(process.env.GITHUB_REF, 'refs/heads/codex/grant-ready-neuro-tools-batch-2');
+            const response = await fetch('https://api.github.com/repos/Watchman77/Adaptbuddy-Platform/git/blobs', {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${process.env.GH_TOKEN}`,
+                Accept: 'application/vnd.github+json',
+                'Content-Type': 'application/json',
+                'X-GitHub-Api-Version': '2022-11-28',
+              },
+              body: JSON.stringify({ content, encoding: 'utf-8' }),
+            });
+            if (!response.ok) throw new Error(`Git blob preparation failed with HTTP ${response.status}`);
+            const result = await response.json();
+            assert.match(result.sha, /^[a-f0-9]{40}$/);
+            console.log(`LOCKFILE_BLOB_SHA=${result.sha}`);
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Verified lockfile blob: ${result.sha}\n\nNo branch or commit changed by this job.\n`);
+          })().catch(error => { console.error(error.message); process.exitCode = 1; });
+          NODE
