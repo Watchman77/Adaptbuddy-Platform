@@ -130,8 +130,8 @@ export const neuroProfiles: NeuroOption[] = [
   {
     id: 'speech-language',
     name: 'Speech & Language / DLD',
-    description: 'Simpler instructions, word finding, sentence builders, visual checklists, and communication choices.',
-    longDescription: 'A communication companion that helps learners understand instructions, find words and express ideas with confidence.',
+    description: 'Helpful phrase cards, sentence choices and story steps. Point, read or speak at your own pace.',
+    longDescription: 'Explore everyday phrases, build a sentence and sequence a short story with text and picture cues. Speaking is optional; this is educational practice, not speech therapy or assessment.',
     colorClass: 'bg-cyan-50 text-cyan-900 border-cyan-300 hover:bg-cyan-100',
     icon: MessageCircle,
     theme: {

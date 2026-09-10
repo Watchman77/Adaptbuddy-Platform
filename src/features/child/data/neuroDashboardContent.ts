@@ -26,6 +26,7 @@ import {
   LayoutGrid,
   Star,
   Wind,
+  MessageCircle,
 } from 'lucide-react';
 import { ROUTES } from 'constants/routes';
 
@@ -96,6 +97,14 @@ export interface NeuroZoneMeta {
 }
 
 export const NEURO_ZONE_META: Record<string, NeuroZoneMeta> = {
+  'speech-language': {
+    neuroId: 'speech-language',
+    tagline: 'Point, read or speak — your way of communicating matters',
+    dailyGoalLabel: 'Optional communication practice',
+    gradient: 'from-cyan-400/20 via-sky-400/10 to-blue-500/5',
+    glow: 'shadow-[0_12px_40px_-12px_rgba(6,182,212,0.3)]',
+    chip: 'bg-cyan-100 text-cyan-900 dark:bg-cyan-950/50 dark:text-cyan-200',
+  },
   autism: {
     neuroId: 'autism',
     tagline: 'Predictable paths, visual clarity, calm routines',
@@ -179,6 +188,31 @@ export const NEURO_ZONE_META: Record<string, NeuroZoneMeta> = {
 };
 
 export const NEURO_ACTIVITIES: NeuroActivity[] = [
+  // Educational communication practice; never speech grading or clinical assessment.
+  {
+    id: 'speech-language-phrase-cards', neuroId: 'speech-language',
+    title: 'Helpful Phrase Cards',
+    description: 'Choose a useful phrase and explore it by pointing, reading or speaking',
+    durationMinutes: 3, category: 'social', icon: MessageCircle,
+    inspiration: 'Child-chosen fixed phrase cards with equal non-speaking participation',
+    availability: 'ready', starsReward: 3,
+  },
+  {
+    id: 'speech-language-sentence-builder', neuroId: 'speech-language',
+    title: 'Sentence Builder',
+    description: 'Choose who, an action and a place to build your own sentence',
+    durationMinutes: 5, category: 'literacy', icon: BookOpen,
+    inspiration: 'Fixed vocabulary choices and clear sentence-part labels',
+    availability: 'ready', starsReward: 3,
+  },
+  {
+    id: 'speech-language-story-steps', neuroId: 'speech-language',
+    title: 'Story Steps',
+    description: 'Explore three story cards with large move buttons and an optional one-step view',
+    durationMinutes: 5, category: 'social', icon: LayoutGrid,
+    inspiration: 'Optional sequencing examples without correctness or speech scores',
+    availability: 'ready', starsReward: 3,
+  },
   // Autism — inspired by visual schedules (Choiceworks, Tiimo), UDL predictability
   {
     id: 'autism-visual-schedule',
@@ -651,18 +685,19 @@ const buildPronunciationActivity = (neuroId: string): NeuroActivity => ({
 });
 
 export const ACCESSIBILITY_TOOLS: NeuroAccessibilityTool[] = [
-  { id: 'tool-font-up', neuroIds: ['dyslexia', 'visual-stress', 'adhd'], label: 'Bigger Text', description: 'Increase reading size', icon: Type, action: 'font-up' },
+  { id: 'tool-font-up', neuroIds: ['dyslexia', 'visual-stress', 'adhd', 'speech-language'], label: 'Bigger Text', description: 'Increase reading size', icon: Type, action: 'font-up' },
   { id: 'tool-font-down', neuroIds: ['visual-stress'], label: 'Smaller Text', description: 'Reduce visual clutter', icon: Type, action: 'font-down' },
   { id: 'tool-dyslexia', neuroIds: ['dyslexia', 'visual-stress'], label: 'Dyslexia Font', description: 'OpenDyslexic typeface', icon: BookOpen, action: 'dyslexia-font' },
   { id: 'tool-contrast', neuroIds: ['visual-stress', 'autism', 'spd'], label: 'High Contrast', description: 'Sharper text & borders', icon: Eye, action: 'high-contrast' },
   { id: 'tool-sepia', neuroIds: ['visual-stress', 'dyslexia', 'spd'], label: 'Comfort Sepia', description: 'Warm, low-glare theme', icon: Sun, action: 'sepia-theme' },
-  { id: 'tool-motion', neuroIds: ['autism', 'spd', 'tourettes'], label: 'Calm Motion', description: 'Reduce animations', icon: Wind, action: 'reduced-motion' },
+  { id: 'tool-motion', neuroIds: ['autism', 'spd', 'tourettes', 'speech-language'], label: 'Calm Motion', description: 'Reduce animations', icon: Wind, action: 'reduced-motion' },
   { id: 'tool-music', neuroIds: ['spd', 'adhd', 'autism'], label: 'Calm Sounds', description: 'Lo-fi & nature mixes', icon: Music, action: 'music' },
   { id: 'tool-writing', neuroIds: ['dysgraphia', 'dyslexia', 'dyspraxia', 'tourettes'], label: 'Voice Writing', description: 'Speak instead of type', icon: Mic, action: 'writing' },
   { id: 'tool-pronunciation', neuroIds: Array.from(PRONUNCIATION_NEURO_IDS), label: 'Pronounce', description: 'Listen, repeat, practise words', icon: Mic, action: 'pronunciation' },
 ];
 
 export const NEURO_METRICS: NeuroMetricDefinition[] = [
+  { neuroId: 'speech-language', label: 'Practice sessions', unit: 'sessions', icon: MessageCircle, dailyTarget: 1 },
   { neuroId: 'autism', label: 'Routine streak', unit: 'days', icon: Calendar, dailyTarget: 1 },
   { neuroId: 'adhd', label: 'Focus minutes', unit: 'min', icon: Timer, dailyTarget: 25 },
   { neuroId: 'dyslexia', label: 'Words read', unit: 'words', icon: BookOpen, dailyTarget: 50 },

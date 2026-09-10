@@ -24,6 +24,7 @@ import DyspraxiaStepPlannerActivity from './DyspraxiaStepPlannerActivity';
 import DysgraphiaWordBankActivity from './DysgraphiaWordBankActivity';
 import SensoryComfortCheckInActivity from './SensoryComfortCheckInActivity';
 import VisualStressActivity, { isVisualStressActivity } from './VisualStressActivity';
+import SpeechLanguageActivity, { isSpeechLanguageActivity } from './SpeechLanguageActivity';
 
 export interface ActivitySessionResult {
   /** Measured session time; optional for older activities. */
@@ -221,7 +222,7 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
       dialogRef.current?.querySelectorAll<HTMLElement>(
         'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
       ) ?? [],
-    ).filter((element) => !element.hasAttribute('aria-hidden'));
+    ).filter((element) => !element.hasAttribute('aria-hidden') && !element.closest('[hidden]') && !element.matches(':disabled'));
     if (focusable.length === 0) return;
 
     const first = focusable[0];
@@ -283,6 +284,9 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
   }, [activity.id, adhdRescue, adhdStep, adhdTaskBlocker, adhdTaskSteps, adhdTaskText, onComplete, selectedAdhdBreak, selectedAdhdEnergy]);
 
   const activityBody = useMemo(() => {
+    if (isSpeechLanguageActivity(activity.id)) {
+      return <SpeechLanguageActivity key={activity.id} activityId={activity.id} onComplete={onComplete} />;
+    }
     if (isVisualStressActivity(activity.id)) {
       return <VisualStressActivity key={activity.id} activityId={activity.id} onComplete={onComplete} />;
     }
@@ -844,7 +848,7 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
               </div>
               <div>
                 <h2 id="activity-session-title" className="text-xl font-bold text-adapt-navy dark:text-gray-100">{activity.title}</h2>
-                <p className="text-sm text-slate-500">{isVisualStressActivity(activity.id) ? 'At your pace' : `${activity.durationMinutes} min`} · +{activity.starsReward} stars</p>
+                <p className="text-sm text-slate-500">{(isVisualStressActivity(activity.id) || isSpeechLanguageActivity(activity.id)) ? 'At your pace' : `${activity.durationMinutes} min`} · +{activity.starsReward} stars</p>
               </div>
             </div>
             <button
@@ -863,7 +867,7 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
 
           {activityBody}
 
-          {!isVisualStressActivity(activity.id) && !['adhd-movement-burst', 'adhd-quest-chain', 'adhd-mood-check', 'dyslexia-read-aloud', 'dyslexia-overlay-read', 'dyslexia-phonics-trace', 'dyscalculia-number-line', 'dyspraxia-sequence-steps', 'dysgraphia-word-bank', 'spd-sensory-checklist'].includes(activity.id) ? (
+          {!isVisualStressActivity(activity.id) && !isSpeechLanguageActivity(activity.id) && !['adhd-movement-burst', 'adhd-quest-chain', 'adhd-mood-check', 'dyslexia-read-aloud', 'dyslexia-overlay-read', 'dyslexia-phonics-trace', 'dyscalculia-number-line', 'dyspraxia-sequence-steps', 'dysgraphia-word-bank', 'spd-sensory-checklist'].includes(activity.id) ? (
             <button
               type="button"
               onClick={handleCompleteClick}
