@@ -22,6 +22,7 @@ import DyslexiaReadAloudActivity from './DyslexiaReadAloudActivity';
 import DyscalculiaNumberLineActivity from './DyscalculiaNumberLineActivity';
 import DyspraxiaStepPlannerActivity from './DyspraxiaStepPlannerActivity';
 import DysgraphiaWordBankActivity from './DysgraphiaWordBankActivity';
+import DysgraphiaTracePathActivity from './DysgraphiaTracePathActivity';
 import SensoryComfortCheckInActivity from './SensoryComfortCheckInActivity';
 import VisualStressActivity, { isVisualStressActivity } from './VisualStressActivity';
 import SpeechLanguageActivity, { isSpeechLanguageActivity } from './SpeechLanguageActivity';
@@ -285,6 +286,9 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
   }, [activity.id, adhdRescue, adhdStep, adhdTaskBlocker, adhdTaskSteps, adhdTaskText, onComplete, selectedAdhdBreak, selectedAdhdEnergy]);
 
   const activityBody = useMemo(() => {
+    if (activity.id === 'dysgraphia-trace-path') {
+      return <DysgraphiaTracePathActivity key={activity.id} onComplete={onComplete} />;
+    }
     if (isExecutiveFunctionActivity(activity.id)) {
       return <ExecutiveFunctionActivity key={activity.id} activityId={activity.id} onComplete={onComplete} />;
     }
@@ -871,7 +875,7 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
 
           {activityBody}
 
-          {!isVisualStressActivity(activity.id) && !isSpeechLanguageActivity(activity.id) && !isExecutiveFunctionActivity(activity.id) && !['adhd-movement-burst', 'adhd-quest-chain', 'adhd-mood-check', 'dyslexia-read-aloud', 'dyslexia-overlay-read', 'dyslexia-phonics-trace', 'dyscalculia-number-line', 'dyspraxia-sequence-steps', 'dysgraphia-word-bank', 'spd-sensory-checklist'].includes(activity.id) ? (
+          {!isVisualStressActivity(activity.id) && !isSpeechLanguageActivity(activity.id) && !isExecutiveFunctionActivity(activity.id) && !['adhd-movement-burst', 'adhd-quest-chain', 'adhd-mood-check', 'dyslexia-read-aloud', 'dyslexia-overlay-read', 'dyslexia-phonics-trace', 'dyscalculia-number-line', 'dyspraxia-sequence-steps', 'dysgraphia-word-bank', 'dysgraphia-trace-path', 'spd-sensory-checklist'].includes(activity.id) ? (
             <button
               type="button"
               onClick={handleCompleteClick}
