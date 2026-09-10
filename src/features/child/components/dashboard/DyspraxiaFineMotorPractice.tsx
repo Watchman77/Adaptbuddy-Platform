@@ -14,6 +14,7 @@ const DyspraxiaFineMotorPractice: React.FC<{ canInteract: () => boolean; onFinis
   const [reviewed, setReviewed] = useState(false);
   const [message, setMessage] = useState('Choose a piece, then choose a space.');
   const board = PLACEMENT_BOARDS[boardIndex];
+  const pieceLabels: readonly string[] = board.pieces;
   const placed = positions.filter(value => value !== null).length;
 
   const clear = () => {
@@ -58,7 +59,7 @@ const DyspraxiaFineMotorPractice: React.FC<{ canInteract: () => boolean; onFinis
     <div role="group" aria-label="Choose a destination" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       {PLACEMENT_SPACES.map((space, destination) => <div key={space} className={PANEL}>
         <button type="button" className={`${CONTROL} w-full`} disabled={selected === null || positions[selected] === destination} onClick={() => place(destination)}>Place in {space.toLowerCase()}</button>
-        <p className="mt-2 break-words" data-testid={`motor-space-${destination}`}>{board.pieces.filter((_, index) => positions[index] === destination).join(', ') || 'Empty space'}</p>
+        <p className="mt-2 break-words" data-testid={`motor-space-${destination}`}>{pieceLabels.filter((_, index) => positions[index] === destination).join(', ') || 'Empty space'}</p>
       </div>)}
     </div>
     <p>{placed} of 3 pieces placed. This is not a coordination score.</p>
