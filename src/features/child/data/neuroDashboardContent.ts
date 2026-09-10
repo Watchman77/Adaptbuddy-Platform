@@ -97,6 +97,14 @@ export interface NeuroZoneMeta {
 }
 
 export const NEURO_ZONE_META: Record<string, NeuroZoneMeta> = {
+  'executive-function': {
+    neuroId: 'executive-function',
+    tagline: 'One small step, with room to pause or change your plan',
+    dailyGoalLabel: 'Optional planning practice',
+    gradient: 'from-slate-400/20 via-sky-400/10 to-indigo-500/5',
+    glow: 'shadow-[0_12px_40px_-12px_rgba(100,116,139,0.3)]',
+    chip: 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100',
+  },
   'speech-language': {
     neuroId: 'speech-language',
     tagline: 'Point, read or speak — your way of communicating matters',
@@ -188,6 +196,31 @@ export const NEURO_ZONE_META: Record<string, NeuroZoneMeta> = {
 };
 
 export const NEURO_ACTIVITIES: NeuroActivity[] = [
+  // Child-led planning practice, not productivity or compliance scoring.
+  {
+    id: 'executive-first-step', neuroId: 'executive-function',
+    title: 'First Step Planner',
+    description: 'Choose one small starting step and the support you prefer',
+    durationMinutes: 3, category: 'focus', icon: Target,
+    inspiration: 'Fixed-vocabulary first-step planning with optional adult help',
+    availability: 'ready', starsReward: 3,
+  },
+  {
+    id: 'executive-ready-checklist', neuroId: 'executive-function',
+    title: 'Ready-to-Go Checklist',
+    description: 'Review what you need: ready, not needed or ask for help',
+    durationMinutes: 4, category: 'focus', icon: LayoutGrid,
+    inspiration: 'Preparation choices without requiring every item to be ready',
+    availability: 'ready', starsReward: 3,
+  },
+  {
+    id: 'executive-change-plan', neuroId: 'executive-function',
+    title: 'Change of Plan',
+    description: 'Explore now, next and a helpful bridge without a countdown',
+    durationMinutes: 4, category: 'regulation', icon: Calendar,
+    inspiration: 'Optional transition rehearsal with pause and more-time choices',
+    availability: 'ready', starsReward: 3,
+  },
   // Educational communication practice; never speech grading or clinical assessment.
   {
     id: 'speech-language-phrase-cards', neuroId: 'speech-language',
@@ -685,18 +718,19 @@ const buildPronunciationActivity = (neuroId: string): NeuroActivity => ({
 });
 
 export const ACCESSIBILITY_TOOLS: NeuroAccessibilityTool[] = [
-  { id: 'tool-font-up', neuroIds: ['dyslexia', 'visual-stress', 'adhd', 'speech-language'], label: 'Bigger Text', description: 'Increase reading size', icon: Type, action: 'font-up' },
+  { id: 'tool-font-up', neuroIds: ['dyslexia', 'visual-stress', 'adhd', 'speech-language', 'executive-function'], label: 'Bigger Text', description: 'Increase reading size', icon: Type, action: 'font-up' },
   { id: 'tool-font-down', neuroIds: ['visual-stress'], label: 'Smaller Text', description: 'Reduce visual clutter', icon: Type, action: 'font-down' },
   { id: 'tool-dyslexia', neuroIds: ['dyslexia', 'visual-stress'], label: 'Dyslexia Font', description: 'OpenDyslexic typeface', icon: BookOpen, action: 'dyslexia-font' },
   { id: 'tool-contrast', neuroIds: ['visual-stress', 'autism', 'spd'], label: 'High Contrast', description: 'Sharper text & borders', icon: Eye, action: 'high-contrast' },
   { id: 'tool-sepia', neuroIds: ['visual-stress', 'dyslexia', 'spd'], label: 'Comfort Sepia', description: 'Warm, low-glare theme', icon: Sun, action: 'sepia-theme' },
-  { id: 'tool-motion', neuroIds: ['autism', 'spd', 'tourettes', 'speech-language'], label: 'Calm Motion', description: 'Reduce animations', icon: Wind, action: 'reduced-motion' },
+  { id: 'tool-motion', neuroIds: ['autism', 'spd', 'tourettes', 'speech-language', 'executive-function'], label: 'Calm Motion', description: 'Reduce animations', icon: Wind, action: 'reduced-motion' },
   { id: 'tool-music', neuroIds: ['spd', 'adhd', 'autism'], label: 'Calm Sounds', description: 'Lo-fi & nature mixes', icon: Music, action: 'music' },
   { id: 'tool-writing', neuroIds: ['dysgraphia', 'dyslexia', 'dyspraxia', 'tourettes'], label: 'Voice Writing', description: 'Speak instead of type', icon: Mic, action: 'writing' },
   { id: 'tool-pronunciation', neuroIds: Array.from(PRONUNCIATION_NEURO_IDS), label: 'Pronounce', description: 'Listen, repeat, practise words', icon: Mic, action: 'pronunciation' },
 ];
 
 export const NEURO_METRICS: NeuroMetricDefinition[] = [
+  { neuroId: 'executive-function', label: 'Planning practices', unit: 'sessions', icon: Target, dailyTarget: 1 },
   { neuroId: 'speech-language', label: 'Practice sessions', unit: 'sessions', icon: MessageCircle, dailyTarget: 1 },
   { neuroId: 'autism', label: 'Routine streak', unit: 'days', icon: Calendar, dailyTarget: 1 },
   { neuroId: 'adhd', label: 'Focus minutes', unit: 'min', icon: Timer, dailyTarget: 25 },

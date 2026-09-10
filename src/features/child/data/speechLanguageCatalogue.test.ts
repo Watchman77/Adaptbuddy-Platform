@@ -6,9 +6,9 @@ import {
 import { SPEECH_LANGUAGE_ACTIVITY_IDS, isSpeechLanguageActivity } from '../components/dashboard/speechLanguageContent';
 
 describe('Speech and Language activation contract', () => {
-  it('activates only the implemented previously inactive profile', () => {
+  it('keeps the implemented communication profile active', () => {
     expect(ACTIVE_NEURO_IDS.has('speech-language')).toBe(true);
-    expect(ACTIVE_NEURO_IDS.has('executive-function')).toBe(false);
+    expect(ACTIVE_NEURO_IDS.has('speech-language-forged')).toBe(false);
     expect(NEURO_OPTION_MAP['speech-language'].description).toMatch(/phrase cards/i);
     expect(NEURO_ZONE_META['speech-language'].dailyGoalLabel).toBe('Optional communication practice');
   });
@@ -38,6 +38,6 @@ describe('Speech and Language activation contract', () => {
       expect.objectContaining({ neuroId: 'speech-language', label: 'Practice sessions', unit: 'sessions' }),
     ]);
     expect(getKnownActivityById('speech-language-forged')).toBeNull();
-    expect(getDailyActivitiesForNeuro('executive-function')).toEqual([]);
+    expect(getDailyActivitiesForNeuro('unsupported-profile')).toEqual([]);
   });
 });
