@@ -9,7 +9,7 @@ describe('Executive Function activation contract', () => {
   it('activates all twelve defined profiles only with usable pathways', () => {
     expect(ACTIVE_NEURO_IDS.has('executive-function')).toBe(true);
     expect(ACTIVE_NEURO_IDS.size).toBe(12);
-    expect([...ACTIVE_NEURO_IDS].every((id) => getDailyActivitiesForNeuro(id).length > 0)).toBe(true);
+    expect(Array.from(ACTIVE_NEURO_IDS).every((id) => getDailyActivitiesForNeuro(id).length > 0)).toBe(true);
     expect(ACTIVE_NEURO_IDS.has('executive-function-forged')).toBe(false);
     expect(NEURO_OPTION_MAP['executive-function'].description).toMatch(/first step/i);
     expect(NEURO_ZONE_META['executive-function'].dailyGoalLabel).toBe('Optional planning practice');
