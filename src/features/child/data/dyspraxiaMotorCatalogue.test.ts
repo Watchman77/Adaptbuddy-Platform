@@ -35,9 +35,13 @@ test('placement boards provide unique readable names rather than colour-only tar
 
 test('movement cards are short optional familiar actions with an explicit rest step', () => {
   expect(MOVEMENT_CARDS).toHaveLength(3); expect(new Set(MOVEMENT_CARDS.map(card => card.id)).size).toBe(3);
+  expect(MOVEMENT_CARDS.map(card => card.steps[2])).toEqual([
+    'Let your arm rest again whenever you choose.',
+    'Rest your feet again whenever you choose.',
+    'Let your hands rest again whenever you choose.',
+  ]);
   MOVEMENT_CARDS.forEach(card => {
     expect(card.steps).toHaveLength(3); expect(card.steps[1]).toMatch(/could/);
-    expect(card.steps[2]).toMatch(/rest again whenever you choose/);
     expect(card.steps.join(' ')).not.toMatch(/jump|balance on|hold for|repeat \d|stand up|stretch as far/i);
   });
 });
