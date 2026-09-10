@@ -212,7 +212,9 @@ const ChildDashboardPage: React.FC = () => {
       activity.id,
       activity.neuroId,
       activity.starsReward,
-      activity.durationMinutes,
+      typeof result?.durationMinutes === 'number' && Number.isFinite(result.durationMinutes) && result.durationMinutes >= 0
+        ? result.durationMinutes
+        : activity.durationMinutes,
     );
     if (activity.neuroId === 'adhd' && result?.adhdSupportSignal) {
       progress.addAdhdSupportSignal(activity.id, result.adhdSupportSignal);

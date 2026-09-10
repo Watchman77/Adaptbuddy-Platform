@@ -54,11 +54,21 @@ describe('neuroDashboardContent availability', () => {
     ]);
   });
 
-  it('does not turn a planned-only profile into a fake ready activity', () => {
-    expect(getDailyActivitiesForNeuro('visual-stress', 3)).toEqual([]);
-    expect(getAllActivitiesForNeuro('visual-stress').every(
-      (activity) => activity.availability === 'planned',
-    )).toBe(true);
+  it('offers the three implemented Visual Stress tools through real daily and expanded pathways', () => {
+    expect(getDailyActivitiesForNeuro('visual-stress', 3).map((activity) => activity.id)).toEqual([
+      'visual-comfort-read', 'visual-font-lab',
+    ]);
+    const tools = getAllActivitiesForNeuro('visual-stress');
+    expect(tools.map((activity) => activity.id)).toEqual([
+      'visual-comfort-read', 'visual-font-lab', 'visual-break-2020',
+    ]);
+    expect(tools.every((activity) => activity.availability === 'ready' && isTrackableDailyActivity(activity))).toBe(true);
+  });
+
+  it('still refuses daily tracking when an activity is explicitly planned', () => {
+    const realTool = getAllActivitiesForNeuro('visual-stress')[0];
+    expect(isTrackableDailyActivity({ ...realTool, availability: 'planned' })).toBe(false);
+    expect(getDailyActivitiesForNeuro('unknown-profile', 3)).toEqual([]);
   });
 
   it('offers voice writing, but not pronunciation, as a Dyspraxia access option', () => {

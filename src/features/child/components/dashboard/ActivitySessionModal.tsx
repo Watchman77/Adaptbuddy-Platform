@@ -23,8 +23,11 @@ import DyscalculiaNumberLineActivity from './DyscalculiaNumberLineActivity';
 import DyspraxiaStepPlannerActivity from './DyspraxiaStepPlannerActivity';
 import DysgraphiaWordBankActivity from './DysgraphiaWordBankActivity';
 import SensoryComfortCheckInActivity from './SensoryComfortCheckInActivity';
+import VisualStressActivity, { isVisualStressActivity } from './VisualStressActivity';
 
 export interface ActivitySessionResult {
+  /** Measured session time; optional for older activities. */
+  durationMinutes?: number;
   adhdSupportSignal?: AdhdSupportSignalInput;
   adhdEnergyPacing?: AdhdEnergyPacingInput;
   achievementBadge?: AchievementBadgeInput;
@@ -280,6 +283,9 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
   }, [activity.id, adhdRescue, adhdStep, adhdTaskBlocker, adhdTaskSteps, adhdTaskText, onComplete, selectedAdhdBreak, selectedAdhdEnergy]);
 
   const activityBody = useMemo(() => {
+    if (isVisualStressActivity(activity.id)) {
+      return <VisualStressActivity key={activity.id} activityId={activity.id} onComplete={onComplete} />;
+    }
     if (activity.id === 'autism-visual-schedule') {
       return (
         <div className="space-y-4">
@@ -838,7 +844,7 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
               </div>
               <div>
                 <h2 id="activity-session-title" className="text-xl font-bold text-adapt-navy dark:text-gray-100">{activity.title}</h2>
-                <p className="text-sm text-slate-500">{activity.durationMinutes} min · +{activity.starsReward} stars</p>
+                <p className="text-sm text-slate-500">{isVisualStressActivity(activity.id) ? 'At your pace' : `${activity.durationMinutes} min`} · +{activity.starsReward} stars</p>
               </div>
             </div>
             <button
@@ -857,7 +863,7 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
 
           {activityBody}
 
-          {!['adhd-movement-burst', 'adhd-quest-chain', 'adhd-mood-check', 'dyslexia-read-aloud', 'dyslexia-overlay-read', 'dyslexia-phonics-trace', 'dyscalculia-number-line', 'dyspraxia-sequence-steps', 'dysgraphia-word-bank', 'spd-sensory-checklist'].includes(activity.id) ? (
+          {!isVisualStressActivity(activity.id) && !['adhd-movement-burst', 'adhd-quest-chain', 'adhd-mood-check', 'dyslexia-read-aloud', 'dyslexia-overlay-read', 'dyslexia-phonics-trace', 'dyscalculia-number-line', 'dyspraxia-sequence-steps', 'dysgraphia-word-bank', 'spd-sensory-checklist'].includes(activity.id) ? (
             <button
               type="button"
               onClick={handleCompleteClick}
