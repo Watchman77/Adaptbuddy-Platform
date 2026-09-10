@@ -1,0 +1,130 @@
+name: Prepare Executive Function integration (one-off)
+
+on:
+  push:
+    branches:
+      - codex/grant-ready-neuro-tools-batch-2
+    paths:
+      - .github/workflows/prepare-executive-function-once.yml
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: github.repository == 'Watchman77/Adaptbuddy-Platform' && github.ref == 'refs/heads/codex/grant-ready-neuro-tools-batch-2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Prepare inert source blobs only. Never commit, move refs or merge.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare narrowly scoped integration edits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 <<'PY'
+          import json, os, pathlib, subprocess, urllib.request, shutil
+          assert os.environ['GITHUB_REPOSITORY'] == 'Watchman77/Adaptbuddy-Platform'
+          assert os.environ['GITHUB_REF'] == 'refs/heads/codex/grant-ready-neuro-tools-batch-2'
+          expected = {
+            'src/constants/neuroOptions.ts': '7be8c2cc9c8945e104f9f0c34045941d6f1ae88b',
+            'src/constants/neuroProfiles.ts': 'a3bedfefef2516269356d56a080fbfe9660200ae',
+            'src/features/child/data/neuroDashboardContent.ts': '55938be5d66c3abc3069585ba37932ee371ca69d',
+            'src/features/child/components/dashboard/ActivitySessionModal.tsx': 'ac8915c5a69049bc103cea4738a69e5c7c0e099c',
+          }
+          sources = {}
+          for name, sha in expected.items():
+            actual = subprocess.check_output(['git', 'hash-object', name], text=True).strip()
+            assert actual == sha, f'Concurrent source change in {name}; review before retrying'
+            sources[name] = pathlib.Path(name).read_text()
+          def replace(name, old, new):
+            assert sources[name].count(old) == 1, f'Ambiguous edit in {name}'
+            sources[name] = sources[name].replace(old, new, 1)
+          options = 'src/constants/neuroOptions.ts'
+          replace(options, "  'speech-language',\n]);", "  'speech-language',\n  'executive-function',\n]);")
+          profiles = 'src/constants/neuroProfiles.ts'
+          replace(profiles, "description: 'Task starting, planning, reminders, visual checklists, time support, transitions, and organisation.'", "description: 'Choose a first step, review what you need and explore a change of plan at your own pace.'")
+          replace(profiles, "longDescription: 'A planning companion that turns overwhelming tasks into clear, doable steps.'", "longDescription: 'Optional planning practice with small-step choices, preparation checklists and transition cards. Asking for help or more time counts; no reminders are sent and this is not clinical assessment.'")
+          replace(profiles, "learningStyle: 'Plan • Start • Finish'", "learningStyle: 'Choose • Prepare • Adjust'")
+          data = 'src/features/child/data/neuroDashboardContent.ts'
+          zone = """  'executive-function': {
+              neuroId: 'executive-function',
+              tagline: 'One small step, with room to pause or change your plan',
+              dailyGoalLabel: 'Optional planning practice',
+              gradient: 'from-slate-400/20 via-sky-400/10 to-indigo-500/5',
+              glow: 'shadow-[0_12px_40px_-12px_rgba(100,116,139,0.3)]',
+              chip: 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100',
+            },
+          """
+          replace(data, 'export const NEURO_ZONE_META: Record<string, NeuroZoneMeta> = {\n', 'export const NEURO_ZONE_META: Record<string, NeuroZoneMeta> = {\n' + zone)
+          activities = """  // Child-led planning practice, not productivity or compliance scoring.
+            {
+              id: 'executive-first-step', neuroId: 'executive-function',
+              title: 'First Step Planner',
+              description: 'Choose one small starting step and the support you prefer',
+              durationMinutes: 3, category: 'focus', icon: Target,
+              inspiration: 'Fixed-vocabulary first-step planning with optional adult help',
+              availability: 'ready', starsReward: 3,
+            },
+            {
+              id: 'executive-ready-checklist', neuroId: 'executive-function',
+              title: 'Ready-to-Go Checklist',
+              description: 'Review what you need: ready, not needed or ask for help',
+              durationMinutes: 4, category: 'focus', icon: LayoutGrid,
+              inspiration: 'Preparation choices without requiring every item to be ready',
+              availability: 'ready', starsReward: 3,
+            },
+            {
+              id: 'executive-change-plan', neuroId: 'executive-function',
+              title: 'Change of Plan',
+              description: 'Explore now, next and a helpful bridge without a countdown',
+              durationMinutes: 4, category: 'regulation', icon: Calendar,
+              inspiration: 'Optional transition rehearsal with pause and more-time choices',
+              availability: 'ready', starsReward: 3,
+            },
+          """
+          replace(data, 'export const NEURO_ACTIVITIES: NeuroActivity[] = [\n', 'export const NEURO_ACTIVITIES: NeuroActivity[] = [\n' + activities)
+          replace(data, "neuroIds: ['dyslexia', 'visual-stress', 'adhd', 'speech-language']", "neuroIds: ['dyslexia', 'visual-stress', 'adhd', 'speech-language', 'executive-function']")
+          replace(data, "neuroIds: ['autism', 'spd', 'tourettes', 'speech-language']", "neuroIds: ['autism', 'spd', 'tourettes', 'speech-language', 'executive-function']")
+          replace(data, 'export const NEURO_METRICS: NeuroMetricDefinition[] = [\n', "export const NEURO_METRICS: NeuroMetricDefinition[] = [\n  { neuroId: 'executive-function', label: 'Planning practices', unit: 'sessions', icon: Target, dailyTarget: 1 },\n")
+          modal = 'src/features/child/components/dashboard/ActivitySessionModal.tsx'
+          replace(modal, "import SpeechLanguageActivity, { isSpeechLanguageActivity } from './SpeechLanguageActivity';", "import SpeechLanguageActivity, { isSpeechLanguageActivity } from './SpeechLanguageActivity';\nimport ExecutiveFunctionActivity, { isExecutiveFunctionActivity } from './ExecutiveFunctionActivity';")
+          replace(modal, '  const activityBody = useMemo(() => {\n', '  const activityBody = useMemo(() => {\n    if (isExecutiveFunctionActivity(activity.id)) {\n      return <ExecutiveFunctionActivity key={activity.id} activityId={activity.id} onComplete={onComplete} />;\n    }\n')
+          replace(modal, "(isVisualStressActivity(activity.id) || isSpeechLanguageActivity(activity.id)) ? 'At your pace'", "(isVisualStressActivity(activity.id) || isSpeechLanguageActivity(activity.id) || isExecutiveFunctionActivity(activity.id)) ? 'At your pace'")
+          replace(modal, '{!isVisualStressActivity(activity.id) && !isSpeechLanguageActivity(activity.id) && ![', '{!isVisualStressActivity(activity.id) && !isSpeechLanguageActivity(activity.id) && !isExecutiveFunctionActivity(activity.id) && ![')
+          result = {}
+          for name, content in sources.items():
+            request = urllib.request.Request('https://api.github.com/repos/Watchman77/Adaptbuddy-Platform/git/blobs', data=json.dumps({'content': content, 'encoding': 'utf-8'}).encode(), method='POST', headers={
+              'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json', 'X-GitHub-Api-Version': '2022-11-28',
+            })
+            with urllib.request.urlopen(request, timeout=30) as response:
+              result[name] = json.load(response)['sha']
+          print('PREPARED_BLOBS=' + json.dumps(result, sort_keys=True))
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+            summary.write('Prepared four hash-checked source blobs. No commit or branch changed.\n\n```json\n' + json.dumps(result, indent=2) + '\n```\n')
+          # A narrow code-only review artifact. No environment files, credentials or data.
+          out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'executive-review'
+          selected = set(expected) | {'src/features/child/pages/ChildDashboardPage.tsx', 'src/features/child/data/activityLaunch.ts'}
+          for pattern in ['src/features/child/**/*Speech*.tsx', 'src/features/child/**/*speech*.ts']:
+            selected.update(str(path) for path in pathlib.Path('.').glob(pattern))
+          for name in selected:
+            source = pathlib.Path(name)
+            if not source.is_file(): continue
+            target = out / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+          (out / 'prepared-blobs.json').write_text(json.dumps(result, indent=2))
+          PY
+      - name: Preserve narrow code review snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: executive-integration-review
+          path: ${{ runner.temp }}/executive-review/
+          retention-days: 1
+          if-no-files-found: error
