@@ -98,7 +98,10 @@ const MusicMenu: React.FC = () => {
         audioRef.current = new Audio();
       }
 
-      const audio = audioRef.current;
+      // The ref is assigned above when there is no reusable player, but keep
+      // the local value explicitly non-null for strict TypeScript builds.
+      const audio = audioRef.current ?? new Audio();
+      audioRef.current = audio;
       audio.loop = true;
       audio.preload = 'auto';
       audio.onended = () => {
