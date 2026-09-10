@@ -598,7 +598,10 @@ export const useChildProgressStore = create<ChildProgressState>()(
         // Reviewed maths practice is not a verified correct-answer count.
         const isMathsPractice = activityId === 'dyscalculia-pattern-blocks'
           || activityId === 'dyscalculia-real-world';
-        if (!usesStructuredMetric && !isMathsPractice) {
+        // A motor-card exploration is not a completed step plan or a movement assessment.
+        const isMotorPractice = activityId === 'dyspraxia-fine-motor'
+          || activityId === 'dyspraxia-gross-motor';
+        if (!usesStructuredMetric && !isMathsPractice && !isMotorPractice) {
           get().incrementNeuroMetric(neuroId, 1);
         }
       },

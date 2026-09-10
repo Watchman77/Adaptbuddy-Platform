@@ -17,9 +17,12 @@ describe('neuroDashboardContent availability', () => {
   expect(expanded.filter(activity => activity.availability === 'planned')).toEqual([]);
 });
 
-  it('offers the live Dyspraxia planner without an unrelated pronunciation activity', () => {
+  it('offers the three implemented Dyspraxia tools without an unrelated pronunciation activity', () => {
     expect(getDailyActivitiesForNeuro('dyspraxia', 2).map((activity) => activity.id)).toEqual([
-      'dyspraxia-sequence-steps',
+      'dyspraxia-gross-motor', 'dyspraxia-fine-motor',
+    ]);
+    expect(getAllActivitiesForNeuro('dyspraxia').filter(isTrackableDailyActivity).map(activity => activity.id)).toEqual([
+      'dyspraxia-fine-motor', 'dyspraxia-sequence-steps', 'dyspraxia-gross-motor',
     ]);
     expect(getAllActivitiesForNeuro('dyspraxia').some(
       (activity) => activity.id === 'dyspraxia-pronunciation-buddy',

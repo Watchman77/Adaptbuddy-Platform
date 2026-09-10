@@ -22,6 +22,7 @@ import DyslexiaReadAloudActivity from './DyslexiaReadAloudActivity';
 import DyscalculiaNumberLineActivity from './DyscalculiaNumberLineActivity';
 import DyscalculiaPracticeActivity, { isDyscalculiaPracticeActivity } from './DyscalculiaPracticeActivity';
 import DyspraxiaStepPlannerActivity from './DyspraxiaStepPlannerActivity';
+import DyspraxiaMotorActivity, { isDyspraxiaMotorActivity } from './DyspraxiaMotorActivity';
 import DysgraphiaWordBankActivity from './DysgraphiaWordBankActivity';
 import DysgraphiaTracePathActivity from './DysgraphiaTracePathActivity';
 import SensoryComfortCheckInActivity from './SensoryComfortCheckInActivity';
@@ -287,6 +288,9 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
   }, [activity.id, adhdRescue, adhdStep, adhdTaskBlocker, adhdTaskSteps, adhdTaskText, onComplete, selectedAdhdBreak, selectedAdhdEnergy]);
 
   const activityBody = useMemo(() => {
+    if (isDyspraxiaMotorActivity(activity.id)) {
+      return <DyspraxiaMotorActivity key={activity.id} activityId={activity.id} onComplete={onComplete} />;
+    }
     if (isDyscalculiaPracticeActivity(activity.id)) {
       return <DyscalculiaPracticeActivity key={activity.id} activityId={activity.id} onComplete={onComplete} />;
     }
@@ -879,7 +883,7 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
 
           {activityBody}
 
-          {!isVisualStressActivity(activity.id) && !isSpeechLanguageActivity(activity.id) && !isExecutiveFunctionActivity(activity.id) && !['adhd-movement-burst', 'adhd-quest-chain', 'adhd-mood-check', 'dyslexia-read-aloud', 'dyslexia-overlay-read', 'dyslexia-phonics-trace', 'dyscalculia-number-line', 'dyscalculia-pattern-blocks', 'dyscalculia-real-world', 'dyspraxia-sequence-steps', 'dysgraphia-word-bank', 'dysgraphia-trace-path', 'spd-sensory-checklist'].includes(activity.id) ? (
+          {!isVisualStressActivity(activity.id) && !isSpeechLanguageActivity(activity.id) && !isExecutiveFunctionActivity(activity.id) && !['adhd-movement-burst', 'adhd-quest-chain', 'adhd-mood-check', 'dyslexia-read-aloud', 'dyslexia-overlay-read', 'dyslexia-phonics-trace', 'dyscalculia-number-line', 'dyscalculia-pattern-blocks', 'dyscalculia-real-world', 'dyspraxia-sequence-steps', 'dyspraxia-fine-motor', 'dyspraxia-gross-motor', 'dysgraphia-word-bank', 'dysgraphia-trace-path', 'spd-sensory-checklist'].includes(activity.id) ? (
             <button
               type="button"
               onClick={handleCompleteClick}
