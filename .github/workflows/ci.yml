@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -32,22 +34,11 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Install dependencies
-        # Temporary lockfile repair in the disposable runner only.
-        # The recorded drift must be committed before final release.
-        run: npm install --no-audit --no-fund
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
 
-      - name: Report lockfile drift
-        shell: bash
-        run: |
-          mkdir -p "$RUNNER_TEMP/adaptbuddy-ci"
-          git diff -- package-lock.json > "$RUNNER_TEMP/adaptbuddy-ci/lockfile.patch"
-          if git diff --quiet -- package-lock.json; then
-            echo "package-lock.json is in sync."
-          else
-            echo "::warning::package-lock.json is out of sync. The diagnostic artifact contains the exact patch; commit the repair before final release."
-            head -n 100 "$RUNNER_TEMP/adaptbuddy-ci/lockfile.patch"
-          fi
+      - name: Verify dependency files stay unchanged
+        run: git diff --exit-code -- package.json package-lock.json
 
       - name: TypeScript check
         run: npx tsc --noEmit
