@@ -122,7 +122,7 @@ const StoryPractice: React.FC<ToolProps> = ({ canInteract, onFinish }) => {
       <h3 className="font-bold">My counting model</h3>
       <p>Move one at a time to explore. The model starts with the story&apos;s starting amount, not the answer.</p>
       <p role="status">My model: {quantityLabel(story, count)}</p>
-      {story.capacity ? <div className="grid grid-cols-4 gap-2" role="img" aria-label={`Pretend jug: ${count} of ${story.capacity} equal measures filled`}>
+      {story.capacity ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="img" aria-label={`Pretend jug: ${count} of ${story.capacity} equal measures filled`}>
         {Array.from({ length: story.capacity }, (_, index) => <div key={index} aria-hidden="true" className="min-h-20 rounded-lg border-2 border-slate-500 p-2 text-center">
           <span className="block font-bold">{index < count ? 'Filled' : 'Empty'}</span><span className="text-sm">1 measure</span>
         </div>)}
