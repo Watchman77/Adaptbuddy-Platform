@@ -6,17 +6,16 @@ import {
 } from './neuroDashboardContent';
 
 describe('neuroDashboardContent availability', () => {
-  it('offers the live Dyscalculia number-line tool once and keeps planned tools out of daily work', () => {
-    expect(getDailyActivitiesForNeuro('dyscalculia', 1).map((activity) => activity.id)).toEqual([
-      'dyscalculia-number-line',
-    ]);
-
-    const expanded = getAllActivitiesForNeuro('dyscalculia');
-    expect(expanded.filter((activity) => activity.availability !== 'planned').map((activity) => activity.id)).toEqual([
-      'dyscalculia-number-line',
-    ]);
-    expect(expanded.filter((activity) => activity.availability === 'planned')).toHaveLength(2);
-  });
+  it('offers all three implemented Dyscalculia tools in deterministic daily rotation', () => {
+  expect(getDailyActivitiesForNeuro('dyscalculia', 1).map(activity => activity.id)).toEqual([
+    'dyscalculia-pattern-blocks', 'dyscalculia-real-world',
+  ]);
+  const expanded = getAllActivitiesForNeuro('dyscalculia');
+  expect(expanded.filter(isTrackableDailyActivity).map(activity => activity.id)).toEqual([
+    'dyscalculia-number-line', 'dyscalculia-pattern-blocks', 'dyscalculia-real-world',
+  ]);
+  expect(expanded.filter(activity => activity.availability === 'planned')).toEqual([]);
+});
 
   it('offers the live Dyspraxia planner without an unrelated pronunciation activity', () => {
     expect(getDailyActivitiesForNeuro('dyspraxia', 2).map((activity) => activity.id)).toEqual([

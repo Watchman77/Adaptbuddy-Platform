@@ -595,7 +595,10 @@ export const useChildProgressStore = create<ChildProgressState>()(
           || activityId === 'dyspraxia-sequence-steps'
           || activityId === 'dysgraphia-word-bank'
           || activityId === 'spd-sensory-checklist';
-        if (!usesStructuredMetric) {
+        // Reviewed maths practice is not a verified correct-answer count.
+        const isMathsPractice = activityId === 'dyscalculia-pattern-blocks'
+          || activityId === 'dyscalculia-real-world';
+        if (!usesStructuredMetric && !isMathsPractice) {
           get().incrementNeuroMetric(neuroId, 1);
         }
       },
