@@ -34,38 +34,47 @@ jobs:
           assert.equal(process.env.GITHUB_REF, 'refs/heads/codex/grant-ready-neuro-tools-batch-2');
           const cardPath = 'src/features/child/components/dashboard/NeuroZoneCard.tsx';
           let card = load(cardPath, '4e3e7d2312edbd900562fd7bb70ea0d6cd0c6325');
-          card = edit(card, '          const done = trackable && isCompleted(activity.id);', `          const done = trackable && isCompleted(activity.id);
-                    // Optional support remains available after today's reward is recorded.
-                    const reopenableSupport = activity.neuroId === 'tourettes'
-                      && (activity.id === 'tourettes-flex-flow' || activity.id === 'tourettes-tic-break');`);
-          card = edit(card, `                    <span className="dash-activity-done inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-                                <Check className="h-4 w-4" aria-hidden />
-                                Completed!
-                              </span>`.replace(/\n {32}/g, '\n                      ').replace(/\n {30}/g, '\n                    '), `                    <div className="flex flex-wrap items-center justify-end gap-3">
-                                <span className="dash-activity-done inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-                                  <Check className="h-4 w-4" aria-hidden />
-                                  Completed!
-                                </span>
-                                {reopenableSupport && <button
-                                  type="button"
-                                  disabled={!isReady}
-                                  onClick={() => onStartActivity(activity)}
-                                  className="min-h-12 rounded-full border-2 border-purple-300 bg-white px-5 py-3 font-bold text-purple-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 dark:border-purple-700 dark:bg-slate-900 dark:text-purple-100"
-                                >Use support tool again</button>}
-                              </div>`.replace(/\n {34}/g, '\n                        ').replace(/\n {32}/g, '\n                      ').replace(/\n {30}/g, '\n                    '));
+          card = edit(card, '          const done = trackable && isCompleted(activity.id);', [
+            '          const done = trackable && isCompleted(activity.id);',
+            '          // Daily recording must not remove access to these support tools.',
+            "          const reopenableSupport = activity.neuroId === 'tourettes'",
+            "            && (activity.id === 'tourettes-flex-flow' || activity.id === 'tourettes-tic-break');",
+          ].join('\n'));
+          const oldBadge = [
+            '                    <span className="dash-activity-done inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">',
+            '                      <Check className="h-4 w-4" aria-hidden />',
+            '                      Completed!',
+            '                    </span>',
+          ].join('\n');
+          card = edit(card, oldBadge, [
+            '                    <div className="flex flex-wrap items-center justify-end gap-3">',
+            '                      <span className="dash-activity-done inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">',
+            '                        <Check className="h-4 w-4" aria-hidden />',
+            '                        Completed!',
+            '                      </span>',
+            '                      {reopenableSupport && <button',
+            '                        type="button"',
+            '                        disabled={!isReady}',
+            '                        onClick={() => onStartActivity(activity)}',
+            '                        className="min-h-12 rounded-full border-2 border-purple-300 bg-white px-5 py-3 font-bold text-purple-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 dark:border-purple-700 dark:bg-slate-900 dark:text-purple-100"',
+            '                      >Use support tool again</button>}',
+            '                    </div>',
+          ].join('\n'));
           const pagePath = 'src/features/child/pages/ChildDashboardPage.tsx';
           let page = load(pagePath, '45bef5778ba6e79ca1f2b3b6f59f073007052074');
-          page = edit(page, '    progress.completeActivity(\n      activity.id,', `    // Reopening an accommodation is allowed, but today's reward is not repeated.
-              if (activity.neuroId === 'tourettes'
-                && (activity.id === 'tourettes-flex-flow' || activity.id === 'tourettes-tic-break')
-                && progress.isActivityCompletedToday(activity.id)) {
-                showCelebrationForOwner(expectedOwnerId, 'Your support tool stays available. Today\'s practice was already recorded; no extra stars were added.', 4000);
-                closeActivity(expectedOwnerId);
-                return;
-              }
-
-              progress.completeActivity(
-                activity.id,`.replace(/\n {14}/g, '\n    ').replace(/\n {16}/g, '\n      '));
+          page = edit(page, '    progress.completeActivity(\n      activity.id,', [
+            '    // Reopening support is allowed without duplicate records or star claims.',
+            "    if (activity.neuroId === 'tourettes'",
+            "      && (activity.id === 'tourettes-flex-flow' || activity.id === 'tourettes-tic-break')",
+            '      && progress.isActivityCompletedToday(activity.id)) {',
+            "      showCelebrationForOwner(expectedOwnerId, 'Your support tool stays available. The first practice today was already recorded; no extra stars were added.', 4000);",
+            '      closeActivity(expectedOwnerId);',
+            '      return;',
+            '    }',
+            '',
+            '    progress.completeActivity(',
+            '      activity.id,',
+          ].join('\n'));
           (async () => {
             for (const [path, content] of [[cardPath, card], [pagePath, page]]) {
               const response = await fetch('https://api.github.com/repos/Watchman77/Adaptbuddy-Platform/git/blobs', {
