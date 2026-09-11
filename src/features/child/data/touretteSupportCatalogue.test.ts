@@ -24,7 +24,7 @@ test('daily rotation reaches each implemented tool without duplicates', () => {
     const day = getDailyActivitiesForNeuro('tourettes', seed); expect(day).toHaveLength(2);
     expect(new Set(day.map(tool => tool.id)).size).toBe(2); day.forEach(tool => found.add(tool.id));
   });
-  expect([...found]).toEqual(['tourettes-flex-flow', 'tourettes-tic-break', 'tourettes-creative-free']);
+  expect(Array.from(found)).toEqual(['tourettes-flex-flow', 'tourettes-tic-break', 'tourettes-creative-free']);
 });
 
 test('suggestions deduplicate and filter already-completed support tools', () => {
