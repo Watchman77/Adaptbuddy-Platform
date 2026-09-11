@@ -1,0 +1,39 @@
+name: Prepare isolated guidance review (one-off)
+on:
+  push:
+    branches: [codex/pronunciation-audio-feedback]
+    paths: [.github/workflows/prepare-honor-review-once.yml]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.repository == 'Watchman77/Adaptbuddy-Platform' && github.ref == 'refs/heads/codex/pronunciation-audio-feedback'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install only locked dependencies for isolated rendering
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Copy only reviewed source and public runtime libraries
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/guidance-review/source" "$RUNNER_TEMP/guidance-review/runtime"
+          cp src/features/child/components/pronunciation/PronunciationAudioStudio.tsx "$RUNNER_TEMP/guidance-review/source/"
+          cp src/features/child/components/pronunciation/PronunciationPromptCards.tsx "$RUNNER_TEMP/guidance-review/source/"
+          cp src/features/child/components/pronunciation/pronunciationMediaController.ts "$RUNNER_TEMP/guidance-review/source/"
+          cp src/testUtils/pronunciationMediaMock.ts "$RUNNER_TEMP/guidance-review/source/"
+          cp node_modules/react/umd/react.development.js "$RUNNER_TEMP/guidance-review/runtime/"
+          cp node_modules/react-dom/umd/react-dom.development.js "$RUNNER_TEMP/guidance-review/runtime/"
+          git diff --exit-code -- package.json package-lock.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: isolated-guidance-review-${{ github.sha }}
+          path: ${{ runner.temp }}/guidance-review/
+          retention-days: 1
+          if-no-files-found: error
