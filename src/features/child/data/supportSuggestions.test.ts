@@ -1,4 +1,5 @@
 import { getReadySupportSuggestions } from './supportSuggestions';
+import * as catalogue from './neuroDashboardContent';
 
 describe('getReadySupportSuggestions', () => {
   it('returns only live, unfinished support tools including the new motor practices', () => {
@@ -42,7 +43,22 @@ describe('getReadySupportSuggestions', () => {
       .toEqual(['dyspraxia-sequence-steps']);
   });
 
-  it('still excludes unrelated planned auditory activities after motor activation', () => {
-    expect(getReadySupportSuggestions(['auditory'], new Set()).map(tool => tool.id)).toEqual(['auditory-repeat-back']);
+  it('offers all three implemented auditory activities in exact catalogue order', () => {
+    expect(getReadySupportSuggestions(['auditory'], new Set()).map(tool => tool.id)).toEqual([
+      'auditory-caption-match', 'auditory-repeat-back', 'auditory-slow-speech',
+    ]);
+  });
+
+  it('still excludes planned entries independently of which real profiles have been finished', () => {
+    const real = catalogue.getAllActivitiesForNeuro('auditory')[0];
+    const source = jest.spyOn(catalogue, 'getAllActivitiesForNeuro').mockReturnValue([
+      { ...real, id: 'fixture-planned', availability: 'planned' },
+      { ...real, id: 'fixture-ready', availability: 'ready' },
+    ]);
+    try {
+      expect(getReadySupportSuggestions(['synthetic-profile'], new Set()).map(tool => tool.id)).toEqual(['fixture-ready']);
+    } finally {
+      source.mockRestore();
+    }
   });
 });
