@@ -6,6 +6,7 @@ import { useChildProgressStore } from 'features/child/store/childProgressStore';
 import { getCurrentChildScopeId, getReadyChildProgressForOwner } from 'features/child/store/childProgressReadAccess';
 import { createPronunciationMediaController, EMPTY_MEDIA_STATE } from './pronunciationMediaController';
 import './pronunciation-audio.css';
+import { registerGuidanceMediaBoundary } from './guidanceMediaBoundary';
 
 export interface PronunciationAudioHandle { hear: () => void; focus: () => void; reset: () => void }
 const BUTTON = 'pronunciation-action inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-indigo-200 bg-white px-4 py-3 text-sm font-bold text-indigo-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-indigo-800 dark:bg-slate-950 dark:text-indigo-100';
@@ -33,6 +34,7 @@ const PronunciationAudioStudio = forwardRef<PronunciationAudioHandle, {
       isCurrent: () => !invalid && scopeReady(), onState: setState,
       onRecognised: text => { if (!invalid && scopeReady()) resultHandler.current(text); },
     });
+    const offGuidance = registerGuidanceMediaBoundary(ownerId, () => media.cancel(true, 'Audio stopped and the temporary clip deleted before opening guidance. Your earlier scores remain.'));
     controller.current = media; setState({ ...EMPTY_MEDIA_STATE }); setExpired(false);
     setRecordConsent(false); setCheckConsent(false); setVoiceHint('');
     const checkScope = () => {
@@ -54,7 +56,7 @@ const PronunciationAudioStudio = forwardRef<PronunciationAudioHandle, {
     const pageHide = () => media.cancel(true);
     document.addEventListener('visibilitychange', hide); window.addEventListener('blur', blur); window.addEventListener('pagehide', pageHide);
     return () => {
-      invalid = true; media.dispose(); if (controller.current === media) controller.current = null;
+      offGuidance(); invalid = true; media.dispose(); if (controller.current === media) controller.current = null;
       offAuth(); offProgress(); document.removeEventListener('visibilitychange', hide); window.removeEventListener('blur', blur); window.removeEventListener('pagehide', pageHide);
     };
   }, [ownerId, itemId, phrase]);
@@ -80,22 +82,22 @@ const PronunciationAudioStudio = forwardRef<PronunciationAudioHandle, {
     <h3 id="pronunciation-audio-title" ref={heading} tabIndex={-1} className="text-xl font-black">Hear, record and practise</h3>
     {!ready && <p role="status">Waiting for this child’s practice profile to be ready. No microphone has been started.</p>}
     <div className="flex flex-wrap gap-2">
-      <button type="button" className={BUTTON} disabled={!ready || busy} onClick={() => controller.current?.speak(phrase, 0.68)}><Volume2 className="pronunciation-icon h-5 w-5" aria-hidden />Slow</button>
+      <button type="button" className={BUTTON} data-pronunciation-guide="example" disabled={!ready || busy} onClick={() => controller.current?.speak(phrase, 0.68)}><Volume2 className="pronunciation-icon h-5 w-5" aria-hidden />Slow</button>
       <button type="button" className={BUTTON} disabled={!ready || busy} onClick={() => controller.current?.speak(phrase, 0.92)}><Volume2 className="pronunciation-icon h-5 w-5" aria-hidden />Normal</button>
       <button type="button" className={BUTTON} disabled={!ready || busy} onClick={refreshVoices}>Refresh device voices</button>
-      <button type="button" className={BUTTON} disabled={!busy} onClick={() => controller.current?.stop()}><Square className="h-4 w-4" aria-hidden />{recording ? 'Stop recording' : state.mode === 'requesting-recording' ? 'Cancel microphone request' : 'Stop audio'}</button>
+      <button type="button" className={BUTTON} data-pronunciation-guide="stop" disabled={!busy} onClick={() => controller.current?.stop()}><Square className="h-4 w-4" aria-hidden />{recording ? 'Stop recording' : state.mode === 'requesting-recording' ? 'Cancel microphone request' : 'Stop audio'}</button>
     </div>
     <p className="text-sm">Hear the example with the microphone off. Check your volume first. We use an English voice reported by the browser as on-device; pronunciation and speed vary by device.</p>
     {voiceHint && <p role="status" className="text-sm">{voiceHint}</p>}
     <div className={PANEL}>
       <h4 className="font-bold">Record and hear yourself — optional</h4>
       <p className="mt-2 text-sm">A clip stays only in this open practice session. It is not uploaded or automatically scored. New recordings replace the old clip. Clips stop at 30 seconds for privacy, not as a challenge.</p>
-      <label className="my-3 flex min-h-12 items-center gap-3"><input type="checkbox" className="h-5 w-5" checked={recordConsent} disabled={!ready} onChange={event => {
+      <label data-pronunciation-guide="record-consent" className="my-3 flex min-h-12 items-center gap-3"><input type="checkbox" className="h-5 w-5" checked={recordConsent} disabled={!ready} onChange={event => {
         setRecordConsent(event.target.checked); if (!event.target.checked) controller.current?.cancel(true, 'Recording agreement turned off and the temporary clip deleted.');
       }} />Allow temporary recording for this visit</label>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={BUTTON} disabled={!ready || !recordConsent || busy || !recordingSupported} onClick={() => void controller.current?.record(recordConsent)}><Mic className="pronunciation-icon h-5 w-5" aria-hidden />Record my try</button>
-        <button type="button" className={BUTTON} disabled={!ready || !state.clipUrl || busy} onClick={() => controller.current?.replay()}><Play className="pronunciation-icon h-5 w-5" aria-hidden />Hear my recording</button>
+        <button type="button" className={BUTTON} data-pronunciation-guide="record" disabled={!ready || !recordConsent || busy || !recordingSupported} onClick={() => void controller.current?.record(recordConsent)}><Mic className="pronunciation-icon h-5 w-5" aria-hidden />Record my try</button>
+        <button type="button" className={BUTTON} data-pronunciation-guide="replay" disabled={!ready || !state.clipUrl || busy} onClick={() => controller.current?.replay()}><Play className="pronunciation-icon h-5 w-5" aria-hidden />Hear my recording</button>
         <button type="button" className={BUTTON} disabled={!state.clipUrl && !busy} onClick={() => controller.current?.cancel(true, 'Temporary recording and recognised words deleted. Microphone off.')}><Trash2 className="h-5 w-5" aria-hidden />Delete recording</button>
       </div>
       {!recordingSupported && <p className="mt-2 text-sm">Recording is unavailable in this browser or connection. You can still hear examples or practise without a microphone.</p>}
@@ -104,7 +106,7 @@ const PronunciationAudioStudio = forwardRef<PronunciationAudioHandle, {
     <div className={PANEL}>
       <h4 className="font-bold">Browser word check — separate option</h4>
       <p className="mt-2 text-sm">This listens for words and compares recognised text. Your browser’s speech service may send audio away from the device. This is separate from temporary record-and-replay; the clip above is never submitted to that service.</p>
-      <label className="my-3 flex min-h-12 items-center gap-3"><input type="checkbox" className="h-5 w-5" checked={checkConsent} disabled={!ready} onChange={event => {
+      <label data-pronunciation-guide="word-check" className="my-3 flex min-h-12 items-center gap-3"><input type="checkbox" className="h-5 w-5" checked={checkConsent} disabled={!ready} onChange={event => {
         setCheckConsent(event.target.checked); if (!event.target.checked) controller.current?.cancel(true, 'Browser word-check agreement turned off. Microphone stopped.');
       }} />Allow browser speech checking for this visit</label>
       <button type="button" className={BUTTON} disabled={!ready || !checkConsent || busy || !checkSupported} onClick={() => controller.current?.check(checkConsent)}><Mic className="pronunciation-icon h-5 w-5" aria-hidden />Use mic</button>
