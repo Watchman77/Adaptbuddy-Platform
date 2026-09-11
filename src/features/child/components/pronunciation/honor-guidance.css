@@ -67,3 +67,13 @@
 .calm-overlay .guidance-heading { flex-shrink: 0; padding-bottom: .55rem; }
 .calm-controls { flex-shrink: 0; border-top: 1px solid #c7d2e5; padding-top: .8rem; margin-top: .65rem; }
 .guide-no-target .guide-card { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); }
+
+/* Short/large-text viewports keep Pause and Stop in one reachable control row. */
+@media (max-height: 600px) {
+  .calm-overlay .guidance-heading { flex-wrap: nowrap; align-items: center; gap: .5rem; }
+  .calm-overlay .guidance-heading > div { min-width: 0; }
+  .calm-overlay .guidance-eyebrow { display: none; }
+  .calm-overlay .guidance-heading > .guidance-button { max-width: 48%; }
+  .calm-controls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem; }
+  .calm-controls .guidance-button { padding: .65rem .3rem; overflow-wrap: anywhere; }
+}
