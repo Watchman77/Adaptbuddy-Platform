@@ -111,9 +111,40 @@ test('stale ownership blocks launch through the real card', () => {
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
-test('finishing clears the draft, while a later same-day visit cannot duplicate the existing daily completion', () => {
-  const launch = openTool(); click('Add Star'); review(); click('Record creative practice');
-  fireEvent.click(launch); expect(screen.queryByTestId('tic-flow-card')).not.toBeInTheDocument();
+test('finishing clears the draft and the explicit reuse button permits another session without duplicate rewards', () => {
+  openTool(); click('Add Star'); review(); click('Record creative practice');
+  const originalCompletions = useChildProgressStore.getState().completions;
+  const originalMetrics = useChildProgressStore.getState().metricValues;
+  expect(ticFlowDraftCache.read(ticFlowDraftCache.acquire('child-a'))).toBeNull();
+  click('Use support tool again'); expect(screen.getByRole('dialog')).toBeInTheDocument();
+  expect(screen.queryByTestId('tic-flow-card')).not.toBeInTheDocument();
   click('Add Moon'); review(); click('Record creative practice');
-  expect(useChildProgressStore.getState().completions).toHaveLength(1); expect(useChildProgressStore.getState().starsTotal).toBe(4);
+  expect(useChildProgressStore.getState().completions).toEqual(originalCompletions);
+  expect(useChildProgressStore.getState().completions).toHaveLength(1);
+  expect(useChildProgressStore.getState().metricValues).toEqual(originalMetrics);
+  expect(useChildProgressStore.getState().starsTotal).toBe(4);
+  expect(screen.getByText(/no extra stars were added/)).toBeInTheDocument();
+});
+
+test('the break pass remains usable after optional daily recording without more stars or extra records', () => {
+  openTool('Tic Break Pass'); click('Show break card'); click('Back to my choices'); review(); click('Record support-card use');
+  const originalCompletions = useChildProgressStore.getState().completions;
+  click('Use support tool again'); click('Show break card');
+  expect(screen.getByRole('region', { name: 'Break support card' })).toBeInTheDocument();
+  act(() => { jest.advanceTimersByTime(600000); });
+  click('Back to my choices'); review(); click('Record support-card use');
+  expect(useChildProgressStore.getState().completions).toEqual(originalCompletions);
+  expect(useChildProgressStore.getState().starsTotal).toBe(2);
+  expect(screen.getByText(/no extra stars were added/)).toBeInTheDocument();
+});
+
+test('reusing completed guest support retains the same once-daily reward rule', () => {
+  prepareReadyChildScope('guest-child', ['tourettes']); useAuthStore.setState({ user: null, isGuest: true });
+  openTool(); click('Add Star'); review(); click('Record creative practice');
+  const before = { ...localStorage };
+  click('Use support tool again'); click('Show break card'); click('Back to my choices');
+  click('Add Star'); review(); click('Record creative practice');
+  expect(useChildProgressStore.getState().completions).toHaveLength(1);
+  expect(useChildProgressStore.getState().starsTotal).toBe(4);
+  expect({ ...localStorage }).toEqual(before);
 });
