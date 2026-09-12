@@ -101,9 +101,15 @@ test('confirms the exact upserted child/task/status before resolving', async () 
   expect(mockQueries[0].chain.select).toHaveBeenCalledWith('assignment_id, child_id, status');
 });
 
+// Wrap each receipt: Jest treats a bare array row as positional arguments.
 test.each([
-  null, [], [{ ...returned, child_id: 'child-b' }], [{ ...returned, assignment_id: 'other-task' }], [{ ...returned, status: 'in_progress' }], [returned, returned],
-])('rejects a missing or mismatched write receipt: %j', async data => {
+  { name: 'null', data: null },
+  { name: 'empty', data: [] },
+  { name: 'wrong child', data: [{ ...returned, child_id: 'child-b' }] },
+  { name: 'wrong task', data: [{ ...returned, assignment_id: 'other-task' }] },
+  { name: 'wrong status', data: [{ ...returned, status: 'in_progress' }] },
+  { name: 'duplicate rows', data: [returned, returned] },
+])('rejects a missing or mismatched write receipt: $name', async ({ data }) => {
   queue(data);
   await expect(ChildAssignmentService.saveProgress(input)).rejects.toThrow('could not be confirmed');
 });
