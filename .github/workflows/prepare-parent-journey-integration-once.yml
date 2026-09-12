@@ -1,0 +1,62 @@
+name: Prepare parent journey integration (one-off)
+on:
+  push:
+    branches: [codex/batch-3-task-journey]
+    paths: [.github/workflows/prepare-parent-journey-integration-once.yml]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.repository == 'Watchman77/Adaptbuddy-Platform' && github.ref == 'refs/heads/codex/batch-3-task-journey'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verify original and resulting source; create inert blobs only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const crypto = require('node:crypto');
+          const hash = text => crypto.createHash('sha1').update(`blob ${Buffer.byteLength(text)}\0`).update(text).digest('hex');
+          const root = 'https://api.github.com/repos/Watchman77/Adaptbuddy-Platform';
+          const headers = { Authorization: `Bearer ${process.env.GH_TOKEN}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
+          (async () => {
+            assert.equal(process.env.GITHUB_REF, 'refs/heads/codex/batch-3-task-journey');
+            const response = await fetch(`${root}/git/blobs/e6d4db8ce2bd2a4ba1e5a3a12924f40250b72c8c`, { headers });
+            assert.ok(response.ok, `Manifest HTTP ${response.status}`);
+            const blob = await response.json();
+            const text = Buffer.from(blob.content, 'base64').toString('utf8');
+            assert.equal(hash(text), 'e6d4db8ce2bd2a4ba1e5a3a12924f40250b72c8c');
+            const entries = JSON.parse(text);
+            assert.deepEqual(entries.map(item => item.path), ['src/features/parent/pages/ParentHubPage.tsx', 'src/features/parent/services/parentDashboardService.ts']);
+            for (const entry of entries) {
+              const original = fs.readFileSync(entry.path, 'utf8');
+              assert.equal(hash(original), entry.before);
+              const lines = original.split('\n');
+              let previous = lines.length + 1;
+              for (const [offset, count, replacement] of entry.edits) {
+                assert.ok(offset >= 0 && offset < previous && offset + count <= lines.length);
+                previous = offset;
+                lines.splice(offset, count, ...replacement);
+              }
+              const content = lines.join('\n');
+              assert.equal(hash(content), entry.after);
+              const saved = await fetch(`${root}/git/blobs`, { method: 'POST', headers, body: JSON.stringify({ content, encoding: 'utf-8' }) });
+              assert.ok(saved.ok, `Blob HTTP ${saved.status}`);
+              const result = await saved.json();
+              assert.equal(result.sha, entry.after);
+              console.log(`${entry.path} BLOB_SHA=${result.sha}`);
+              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${entry.path}: ${result.sha}\n\n`);
+            }
+          })().catch(error => { console.error(error.message); process.exitCode = 1; });
+          NODE
