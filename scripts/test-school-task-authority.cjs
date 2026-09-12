@@ -62,9 +62,9 @@ async function database(broad) {
   // A service-side fixture supplies review evidence; this does not certify the
   // existing guardian verification or approval workflows in the hosted app.
   await db.query(`insert into public.trusted_adults(id,child_id,adult_id,name,role,email,phone,status)
-    values($1,$2,$3,'Synthetic guardian','parent','parent@example.invalid','','pending')`,[I.guardian,I.child,I.parent]);
+    values($1,$2,$3,'Synthetic guardian','parent','parent@example.invalid','','pending')`,[I.guardian,I.child,broad ? null : I.parent]);
   if (broad) {
-    await db.query(`update public.trusted_adults set status='connected',accepted_at=now(),accepted_by=$2,
+    await db.query(`update public.trusted_adults set adult_id=$2,status='connected',accepted_at=now(),accepted_by=$2,
       acceptance_method='account_email',guardian_verified_at=now(),guardian_verified_by=$3,guardian_verification_method='manual_admin' where id=$1`,[I.guardian,I.parent,I.admin]);
   } else await db.query(`update public.trusted_adults set status='connected' where id=$1`,[I.guardian]);
   await db.query(`insert into public.child_relationships(parent_id,child_id,relationship) values($1,$2,'parent')`,[I.parent,I.child]);
@@ -189,13 +189,14 @@ async function hardened() {
       assert.deepEqual(await as(I.parent,'select * from parent_assignment_summaries($1)',[[I.other]]),[]);
     });
     await test('New accepted support-only invitation does not grant school-data access',async()=>{
-      const invitation=(await as(I.child,`select * from create_trusted_support_invitation_v1($1,'Synthetic support','parent','support@example.invalid','')`,[I.child]))[0];
+      const invitation=(await as(I.child,`select create_trusted_support_invitation_v1($1,'Synthetic support','parent','support@example.invalid','') as invitation`,[I.child]))[0].invitation;
+      assert.match(invitation.id,/^[0-9a-f-]{36}$/);
       await as(I.support,'select * from respond_trusted_support_invitation_v1($1,true,true)',[invitation.id]);
       assert.deepEqual(await parent(I.support),[]);
       assert.equal((await db.query('select count(*)::int as n from child_relationships where parent_id=$1',[I.support])).rows[0].n,0);
     });
     await test('Accepted legacy contact without guardian verification does not gain school summaries',async()=>{
-      const invitation=(await as(I.child,`select * from record_trusted_adult_request_v1('Synthetic contact','parent','support@example.invalid','',$1)`,[I.child]))[0];
+      const invitation=(await as(I.child,`select * from record_trusted_adult_request_v1('Synthetic contact','parent','support@example.invalid','test-only',$1)`,[I.child]))[0];
       await as(I.support,'select * from accept_trusted_adult_invitation($1)',[invitation.id]);
       assert.deepEqual(await parent(I.support),[]);
     });
@@ -270,9 +271,9 @@ async function hardened() {
       assert.equal((await db.query(`select count(*)::int as n from pg_policies where policyname like 'school_%_gate' and permissive='RESTRICTIVE'`)).rows[0].n,8);
       assert.equal((await db.query(`select count(*)::int as n from pg_class where relname in ('teacher_assignments','assignment_submissions') and relrowsecurity`)).rows[0].n,2);
     });
-    await db.exec('rollback');
-    await db.exec(candidate);await db.exec('begin');
     await test('Candidate rerun preserves tasks and the valid summary contract',async()=>{
+      await db.exec('rollback');
+      await db.exec(candidate);await db.exec('begin; savepoint scenario');
       assert.equal((await db.query('select count(*)::int as n from teacher_assignments')).rows[0].n,4);
       assert.equal((await parent(I.parent)).length,2);
     });
