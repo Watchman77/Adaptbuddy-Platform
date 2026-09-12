@@ -1,0 +1,27 @@
+name: Prepare parent journey source (one-off)
+on:
+  push:
+    branches: [codex/batch-3-task-journey]
+    paths: [.github/workflows/prepare-parent-journey-source-once.yml]
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'Watchman77/Adaptbuddy-Platform' && github.ref == 'refs/heads/codex/batch-3-task-journey'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Export tracked source only
+        run: |
+          mkdir -p "$RUNNER_TEMP/parent-journey"
+          git archive --format=tar HEAD src/features/parent src/features/child/services src/features/child/hooks src/store/authStore.ts src/testUtils src/types/auth.ts supabase/migrations scripts package.json tsconfig.json .github/workflows/ci.yml > "$RUNNER_TEMP/parent-journey/source.tar"
+          git rev-parse HEAD > "$RUNNER_TEMP/parent-journey/commit.txt"
+          sha256sum "$RUNNER_TEMP/parent-journey/source.tar"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parent-journey-source-${{ github.sha }}
+          path: ${{ runner.temp }}/parent-journey/
+          retention-days: 1
