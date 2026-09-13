@@ -1,0 +1,45 @@
+name: Teacher reporting source snapshot (one-off)
+on:
+  push:
+    branches: [codex/batch-3-task-journey]
+    paths: [.github/workflows/export-teacher-source-once.yml]
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    if: github.repository == 'Watchman77/Adaptbuddy-Platform' && github.ref == 'refs/heads/codex/batch-3-task-journey'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Export tracked source and test text only
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess, os, shutil, json, hashlib
+          root = Path.cwd()
+          out = Path(os.environ['RUNNER_TEMP']) / 'teacher-source'
+          manifest = {}
+          selected = {'package.json', 'package-lock.json', 'tsconfig.json', 'tailwind.config.js', 'craco.config.js'}
+          for name in subprocess.check_output(['git','ls-files','-z']).decode().split('\0'):
+              if not name: continue
+              p = Path(name)
+              allowed = name in selected or (p.parts[0] in {'src','scripts','docs','supabase'} and p.suffix in {'.ts','.tsx','.js','.jsx','.json','.css','.cjs','.mjs','.md','.sql','.sh'}) or name == '.github/workflows/ci.yml'
+              if not allowed or p.is_symlink(): continue
+              data = p.read_bytes()
+              target = out / p
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(data)
+              manifest[name] = hashlib.sha256(data).hexdigest()
+          (out/'snapshot-manifest.json').write_text(json.dumps({'commit': os.environ['GITHUB_SHA'], 'files': manifest}, indent=2))
+          print(f'Exported {len(manifest)} tracked source/test files. No environment files, credentials, database records or binary media.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teacher-source-${{ github.sha }}
+          path: ${{ runner.temp }}/teacher-source/
+          include-hidden-files: true
+          retention-days: 1
