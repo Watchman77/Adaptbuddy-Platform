@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, NavLink, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'; // ✅ Added useLocation
+import { Analytics } from '@vercel/analytics/react';
 import { ThemeProvider } from './context/ThemeContext';
 import ThemeToggle from './components/ThemeToggle';
 import NeuroSelector from './components/NeuroSelector/NeuroSelector';
@@ -117,6 +118,7 @@ const App: React.FC = () => {
         <div className="min-h-screen bg-white dark:bg-gray-900 sepia:bg-sepia-50 transition-colors duration-300">
           <ThemeToggle />
           <AppRoutes />
+          <Analytics />
         </div>
       </Router>
     </ThemeProvider>
