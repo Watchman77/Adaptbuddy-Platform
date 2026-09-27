@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   bindAnalyticsLifecycle,
+  isFirstPartyActivityAnalyticsEnabled,
   trackPageView,
 } from 'services/analytics/activityTracker';
 
@@ -12,9 +13,13 @@ import {
 const ActivityTracker: React.FC = () => {
   const location = useLocation();
 
-  useEffect(() => bindAnalyticsLifecycle(), []);
+  useEffect(() => {
+    if (!isFirstPartyActivityAnalyticsEnabled) return undefined;
+    return bindAnalyticsLifecycle();
+  }, []);
 
   useEffect(() => {
+    if (!isFirstPartyActivityAnalyticsEnabled) return;
     void trackPageView(location.pathname, document.title);
   }, [location.pathname]);
 
