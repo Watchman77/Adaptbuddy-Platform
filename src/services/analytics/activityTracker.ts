@@ -6,6 +6,13 @@ const SESSION_KEY = 'adaptbuddy-analytics-session';
 const HEARTBEAT_MS = 15_000;
 const SESSION_IDLE_MS = 30 * 60 * 1000;
 
+/**
+ * Individual journey tracking stays opt-in until its database release,
+ * retention period and child-privacy review have all been approved.
+ */
+export const isFirstPartyActivityAnalyticsEnabled =
+  process.env.REACT_APP_FIRST_PARTY_ACTIVITY_ANALYTICS_ENABLED === 'true';
+
 const UUID_RE =
   /[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/gi;
 

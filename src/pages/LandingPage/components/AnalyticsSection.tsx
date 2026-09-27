@@ -19,20 +19,20 @@ const AnalyticsSection: React.FC = () => (
           <span className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
             <span className="block">
               <p className="text-xs font-semibold uppercase tracking-widest text-adapt-indigo">
-                Wellbeing analytics
+                Illustrative wellbeing dashboard
               </p>
               <h2 className="mt-3 text-3xl font-bold text-adapt-navy sm:text-4xl">
                 Insights that feel like a hug, not a report card.
               </h2>
               <p className="mt-4 leading-relaxed text-slate-600">
-                See gentle trends in mood, focus, and calm — with safeguarding signals when your
-                child might need extra support. No jargon, no judgement.
+                Preview how mood, focus, and calm could be presented. The figures below are example
+                values, not live results, clinical scores, or automated safeguarding decisions.
               </p>
               <Link
                 to={ROUTES.LOGIN}
                 className="mt-8 inline-flex items-center gap-2 rounded-full bg-adapt-navy px-6 py-3 text-sm font-semibold text-white transition hover:bg-adapt-purple"
               >
-                Explore a sample dashboard
+                Explore the guest dashboards
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </span>

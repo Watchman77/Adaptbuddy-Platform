@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { inject } from '@vercel/analytics';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { MusicPlayerProvider } from 'contexts/MusicPlayerProvider';
 import GlobalMusicPlayer from 'components/media/GlobalMusicPlayer';
@@ -11,6 +12,14 @@ interface AppProvidersProps {
   children: React.ReactNode;
 }
 
+const VercelAnalytics: React.FC = () => {
+  useEffect(() => {
+    inject({ framework: 'react' });
+  }, []);
+
+  return null;
+};
+
 const RouteAwareGlobalMusicPlayer: React.FC = () => {
   const { pathname } = useLocation();
 
@@ -21,6 +30,7 @@ const RouteAwareGlobalMusicPlayer: React.FC = () => {
 
 const AppProviders: React.FC<AppProvidersProps> = ({ children }) => (
   <BrowserRouter>
+    <VercelAnalytics />
     <StoreInitializer />
     <ActivityTracker />
     <DashboardSurveyPrompt />
