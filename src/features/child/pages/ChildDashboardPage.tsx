@@ -326,6 +326,7 @@ const ChildDashboardPage: React.FC = () => {
 
       <main className="mx-auto max-w-5xl space-y-6 p-4 pb-16 sm:p-6 sm:pb-20">
         <DashboardHero
+          childId={childId}
           firstName={firstName}
           neuroTypes={neuroTypes}
           todayProgress={todayProgress}

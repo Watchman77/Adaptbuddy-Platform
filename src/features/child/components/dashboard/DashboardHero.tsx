@@ -5,14 +5,16 @@ import { NEURO_OPTION_MAP } from 'constants/neuroOptions';
 import { useChildProgressStore } from 'features/child/store/childProgressStore';
 import { useChildProgressReadAccess } from 'features/child/store/childProgressReadAccess';
 import { ROUTES } from 'constants/routes';
+import WelcomeVoiceControl from './WelcomeVoiceControl';
 
 interface DashboardHeroProps {
+  childId: string;
   firstName: string;
   neuroTypes: string[];
   todayProgress: number;
 }
 
-const DashboardHero: React.FC<DashboardHeroProps> = ({ firstName, neuroTypes, todayProgress }) => {
+const DashboardHero: React.FC<DashboardHeroProps> = ({ childId, firstName, neuroTypes, todayProgress }) => {
   const streakDays = useChildProgressStore((s) => s.streakDays);
   const starsTotal = useChildProgressStore((s) => s.starsTotal);
   const { isReady } = useChildProgressReadAccess();
@@ -77,6 +79,8 @@ const DashboardHero: React.FC<DashboardHeroProps> = ({ firstName, neuroTypes, to
               Listen & repeat
             </Link>
           </div>
+
+          <WelcomeVoiceControl childId={childId} preferredName={firstName} />
         </div>
 
         <div className="flex shrink-0 items-center gap-4 sm:gap-6">
