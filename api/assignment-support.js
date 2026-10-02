@@ -86,8 +86,15 @@ module.exports = async function handler(req, res) {
   if (process.env.ASSIGNMENT_AI_ENABLED !== 'true' || !process.env.OPENAI_API_KEY) {
     return res.status(503).json({ error: 'Assignment AI is not enabled here yet. You can still choose support tools yourself.' });
   }
-  const supabaseUrl = (process.env.SUPABASE_URL || process.env.REACT_APP_SUPABASE_URL || '').replace(/\/+$/, '');
-  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.REACT_APP_SUPABASE_ANON_KEY;
+  // Use one complete environment pair so a stale server alias cannot validate
+  // a session against a different Supabase project than the React client.
+  const browserUrl = (process.env.REACT_APP_SUPABASE_URL || '').replace(/\/+$/, '');
+  const browserAnonKey = process.env.REACT_APP_SUPABASE_ANON_KEY || '';
+  const serverUrl = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+  const serverAnonKey = process.env.SUPABASE_ANON_KEY || '';
+  const [supabaseUrl, anonKey] = browserUrl && browserAnonKey
+    ? [browserUrl, browserAnonKey]
+    : [serverUrl, serverAnonKey];
   if (!supabaseUrl || !anonKey) return res.status(503).json({ error: 'Sign-in checks are unavailable. Please try later.' });
   const headers = { Authorization: `Bearer ${token}`, apikey: anonKey, Accept: 'application/json' };
   try {

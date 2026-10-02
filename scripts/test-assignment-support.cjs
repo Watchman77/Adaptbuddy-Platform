@@ -67,6 +67,15 @@ test('valid teacher receives only catalog IDs; provider gets no account/class/st
   assert.equal(new URL(calls[2].url).searchParams.get('teacher_id'), `eq.${userId}`);
 });
 
+test('uses the React Supabase pair when stale server aliases also exist', async () => {
+  process.env.SUPABASE_URL = 'https://stale-project.supabase.co';
+  process.env.SUPABASE_ANON_KEY = 'stale-public-key';
+  const calls = mockNetwork();
+  assert.equal((await request()).statusCode, 200);
+  assert.equal(calls[0].url, 'https://assignment-test.supabase.co/auth/v1/user');
+  assert.equal(calls[0].init.headers.apikey, 'test-public-key');
+});
+
 for (const [name, options, expected] of [
   ['invalid session', { authStatus: 401 }, 401], ['unconfirmed email', { unconfirmed: true }, 401],
   ['child with forged teacher metadata', { role: 'child' }, 403], ['parent', { role: 'parent' }, 403],
