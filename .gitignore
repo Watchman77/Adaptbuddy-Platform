@@ -15,7 +15,7 @@
 .DS_Store
 .venv-img/
 
-# Environment variables (never commit secrets)
+# Environment files stay local.
 .env
 .env.*
 !.env.example
@@ -23,6 +23,7 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.env
+package-lock.json
+scripts/generate-favicons.py
 supabase/.temp/
 docs/presentation
