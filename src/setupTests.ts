@@ -4,6 +4,12 @@
 // learn more: https://github.com/testing-library/jest-dom
 import '@testing-library/jest-dom';
 
+// Vercel Analytics ships ESM browser code that Jest 27 cannot parse from
+// node_modules. Application tests do not need to load its remote script.
+jest.mock('@vercel/analytics', () => ({
+  inject: jest.fn(),
+}));
+
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: (query: string) => ({

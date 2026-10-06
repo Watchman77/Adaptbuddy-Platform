@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import AdminLayout from 'features/admin/components/AdminLayout';
 import AdminStatCard from 'features/admin/components/AdminStatCard';
+import { isFirstPartyActivityAnalyticsEnabled } from 'services/analytics/activityTracker';
 import {
   fetchActivityOverview,
   fetchOnlinePresence,
@@ -84,7 +85,7 @@ const formatBucketLabel = (bucket: string, granularity: ActivityGranularity): st
   return bucket;
 };
 
-const AdminActivityPage: React.FC = () => {
+const AdminActivityDashboard: React.FC = () => {
   const [granularity, setGranularity] = useState<ActivityGranularity>('day');
   const [overview, setOverview] = useState<ActivityOverview | null>(null);
   const [online, setOnline] = useState<OnlinePresence | null>(null);
@@ -728,6 +729,25 @@ const AdminActivityPage: React.FC = () => {
       </section>
     </AdminLayout>
   );
+};
+
+const AdminActivityPage: React.FC = () => {
+  if (!isFirstPartyActivityAnalyticsEnabled) {
+    return (
+      <AdminLayout title="Activity analytics">
+        <section className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-6 text-amber-50">
+          <h1 className="text-xl font-bold">Individual journey analytics are disabled</h1>
+          <p className="mt-3 max-w-3xl text-sm leading-6 text-amber-100/90">
+            Aggregate traffic is available in Vercel Web Analytics. Per-user routes, live presence
+            and journey timelines will remain off until the database release, retention period and
+            child-privacy review are approved.
+          </p>
+        </section>
+      </AdminLayout>
+    );
+  }
+
+  return <AdminActivityDashboard />;
 };
 
 export default AdminActivityPage;
