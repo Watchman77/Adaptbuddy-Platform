@@ -139,6 +139,7 @@ function fixture({initial=Promise.resolve(null), signIn=async()=>({data:{session
   const updates=[];
   const signup=loadTs('src/services/supabase/authService.ts',{
     '@supabase/supabase-js':{AuthError:Error},'constants/routes':{ROUTES:{}},'./sessionUtils':{},
+    'constants/roles':loadTs('src/constants/roles.ts',{}),
     './client':{getSupabaseClient:()=>({from:()=>({update:row=>{updates.push(row);return {eq:()=>({select:()=>({single:async()=>({data:{id:'child'},error:null})})})};}})})},
   });
   await signup.upsertUserProfile({id:'child',email:'fake@example.invalid',role:'admin',firstName:'Child',lastName:'Test',emailVerified:true});
