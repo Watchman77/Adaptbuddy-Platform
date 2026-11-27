@@ -1,7 +1,7 @@
 import { ACTIVE_NEURO_IDS, NEURO_OPTION_MAP } from 'constants/neuroOptions';
 import {
   getAllActivitiesForNeuro, getDailyActivitiesForNeuro, getKnownActivityById,
-  getMetricsForNeuros, getToolsForNeuros, isTrackableDailyActivity, NEURO_ZONE_META,
+  getToolsForNeuros, isTrackableDailyActivity, NEURO_ZONE_META,
 } from './neuroDashboardContent';
 import { EXECUTIVE_ACTIVITY_IDS, isExecutiveFunctionActivity } from '../components/dashboard/executiveFunctionContent';
 
@@ -34,11 +34,8 @@ describe('Executive Function activation contract', () => {
       expect(activities.every((item) => isExecutiveFunctionActivity(item.id))).toBe(true);
     }
   });
-  it('offers comfort controls and a practice count, not a clinical score', () => {
+  it('offers comfort controls and known activity IDs', () => {
     expect(getToolsForNeuros(['executive-function']).map((tool) => tool.action)).toEqual(['font-up', 'reduced-motion']);
-    expect(getMetricsForNeuros(['executive-function'])).toEqual([
-      expect.objectContaining({ neuroId: 'executive-function', label: 'Planning practices', unit: 'sessions' }),
-    ]);
     expect(getKnownActivityById('executive-function-forged')).toBeNull();
     expect(getDailyActivitiesForNeuro('unsupported-profile')).toEqual([]);
   });

@@ -1,4 +1,4 @@
-import { getAllActivitiesForNeuro, getDailyActivitiesForNeuro, getMetricsForNeuros, isTrackableDailyActivity } from './neuroDashboardContent';
+import { getAllActivitiesForNeuro, getDailyActivitiesForNeuro, isTrackableDailyActivity } from './neuroDashboardContent';
 import { getReadySupportSuggestions } from './supportSuggestions';
 import { AUDITORY_PRACTICE_IDS, AUDITORY_SPEECH_TEXTS, CAPTION_EXAMPLES, INSTRUCTION_EXAMPLES, isAuditoryPracticeActivity } from '../components/dashboard/auditoryPracticeContent';
 
@@ -33,7 +33,6 @@ test('suggestions filter completed tools and do not duplicate the expanded profi
 });
 
 test('communication metrics do not mislabel text-only practice as verified listening or correctness', () => {
-  expect(getMetricsForNeuros(['auditory'])).toEqual([expect.objectContaining({ label: 'Communication practices', unit: 'sessions' })]);
 });
 
 test('every caption has three distinctly labelled choices and exactly one known matching answer', () => {

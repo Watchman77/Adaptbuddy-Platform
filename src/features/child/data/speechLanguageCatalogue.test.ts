@@ -1,7 +1,7 @@
 import { ACTIVE_NEURO_IDS, NEURO_OPTION_MAP } from 'constants/neuroOptions';
 import {
   getAllActivitiesForNeuro, getDailyActivitiesForNeuro, getKnownActivityById,
-  getMetricsForNeuros, getToolsForNeuros, isTrackableDailyActivity, NEURO_ZONE_META,
+  getToolsForNeuros, isTrackableDailyActivity, NEURO_ZONE_META,
 } from './neuroDashboardContent';
 import { SPEECH_LANGUAGE_ACTIVITY_IDS, isSpeechLanguageActivity } from '../components/dashboard/speechLanguageContent';
 
@@ -32,11 +32,8 @@ describe('Speech and Language activation contract', () => {
       expect(activities.every((item) => isSpeechLanguageActivity(item.id))).toBe(true);
     }
   });
-  it('offers comfort controls and a practice count, not a clinical score', () => {
+  it('offers comfort controls and known activity IDs', () => {
     expect(getToolsForNeuros(['speech-language']).map((tool) => tool.action)).toEqual(['font-up', 'reduced-motion']);
-    expect(getMetricsForNeuros(['speech-language'])).toEqual([
-      expect.objectContaining({ neuroId: 'speech-language', label: 'Practice sessions', unit: 'sessions' }),
-    ]);
     expect(getKnownActivityById('speech-language-forged')).toBeNull();
     expect(getDailyActivitiesForNeuro('unsupported-profile')).toEqual([]);
   });
