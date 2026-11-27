@@ -78,15 +78,6 @@ export interface NeuroAccessibilityTool {
     | 'pronunciation';
 }
 
-export interface NeuroMetricDefinition {
-  neuroId: string;
-  label: string;
-  unit: string;
-  icon: ComponentType<SVGProps<SVGSVGElement>>;
-  /** Baseline daily target */
-  dailyTarget: number;
-}
-
 export interface NeuroZoneMeta {
   neuroId: string;
   tagline: string;
@@ -719,21 +710,6 @@ export const ACCESSIBILITY_TOOLS: NeuroAccessibilityTool[] = [
   { id: 'tool-pronunciation', neuroIds: Array.from(PRONUNCIATION_NEURO_IDS), label: 'Pronounce', description: 'Listen, repeat, practise words', icon: Mic, action: 'pronunciation' },
 ];
 
-export const NEURO_METRICS: NeuroMetricDefinition[] = [
-  { neuroId: 'executive-function', label: 'Planning practices', unit: 'sessions', icon: Target, dailyTarget: 1 },
-  { neuroId: 'speech-language', label: 'Practice sessions', unit: 'sessions', icon: MessageCircle, dailyTarget: 1 },
-  { neuroId: 'autism', label: 'Routine streak', unit: 'days', icon: Calendar, dailyTarget: 1 },
-  { neuroId: 'adhd', label: 'Focus minutes', unit: 'min', icon: Timer, dailyTarget: 25 },
-  { neuroId: 'dyslexia', label: 'Words read', unit: 'words', icon: BookOpen, dailyTarget: 50 },
-  { neuroId: 'dysgraphia', label: 'Expressions', unit: 'pieces', icon: PenTool, dailyTarget: 2 },
-  { neuroId: 'dyscalculia', label: 'Math answers', unit: 'correct', icon: Calculator, dailyTarget: 3 },
-  { neuroId: 'dyspraxia', label: 'Plans practised', unit: 'plans', icon: Target, dailyTarget: 1 },
-  { neuroId: 'spd', label: 'Regulation breaks', unit: 'breaks', icon: Waves, dailyTarget: 2 },
-  { neuroId: 'auditory', label: 'Communication practices', unit: 'sessions', icon: Volume2, dailyTarget: 2 },
-  { neuroId: 'visual-stress', label: 'Comfort sessions', unit: 'sessions', icon: Sun, dailyTarget: 2 },
-  { neuroId: 'tourettes', label: 'Support practices', unit: 'sessions', icon: Sparkles, dailyTarget: 1 },
-];
-
 /** A daily mission must have an in-place completion path that records real work. */
 export function isTrackableDailyActivity(activity: NeuroActivity): boolean {
   if (activity.availability === 'planned') return false;
@@ -806,8 +782,4 @@ export function getToolsForNeuros(neuroIds: string[]): NeuroAccessibilityTool[] 
   return ACCESSIBILITY_TOOLS.filter((tool) =>
     tool.neuroIds.some((id) => neuroIds.includes(id)),
   );
-}
-
-export function getMetricsForNeuros(neuroIds: string[]): NeuroMetricDefinition[] {
-  return NEURO_METRICS.filter((m) => neuroIds.includes(m.neuroId));
 }

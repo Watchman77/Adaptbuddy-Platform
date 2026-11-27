@@ -19,17 +19,12 @@ const NeuroZoneCard: React.FC<NeuroZoneCardProps> = ({ neuroId, activities, onSt
   const option = NEURO_OPTION_MAP[neuroId];
   const meta = NEURO_ZONE_META[neuroId];
   const completions = useChildProgressStore((s) => s.completions);
-  const metricValues = useChildProgressStore((s) => s.metricValues);
   const { isReady } = useChildProgressReadAccess();
 
   const today = new Date().toISOString().slice(0, 10);
   const isCompleted = (activityId: string) =>
     isReady
     && completions.some((c) => c.activityId === activityId && c.completedAt.startsWith(today));
-  const metricValue =
-    (isReady
-      ? metricValues.find((m) => m.neuroId === neuroId && m.date === today)?.value
-      : undefined) ?? 0;
 
   if (!option || !meta) return null;
 
@@ -55,9 +50,8 @@ const NeuroZoneCard: React.FC<NeuroZoneCardProps> = ({ neuroId, activities, onSt
           </div>
           <p className="mt-1 text-sm text-slate-600 dark:text-gray-400">{meta.tagline}</p>
           <p className="mt-2 text-xs font-medium text-slate-500">
-            {meta.dailyGoalLabel} · {readyActivities.length} tools ready · {trackedActivities.length > 0
-              ? `${doneCount}/${trackedActivities.length} tracked activities done`
-              : 'no tracked mission in this space today'} · {metricValue} today
+            {meta.dailyGoalLabel} · {readyActivities.length} tools ready
+            {isReady && trackedActivities.length > 0 && ` · ${doneCount} completed today`}
           </p>
         </div>
       </header>

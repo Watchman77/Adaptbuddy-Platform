@@ -6,7 +6,7 @@ import FeelingsJournal from 'features/child/components/journal/FeelingsJournal';
 import DashboardHero from 'features/child/components/dashboard/DashboardHero';
 import DailyOrbitProgress from 'features/child/components/dashboard/DailyOrbitProgress';
 import NeuroZoneCard from 'features/child/components/dashboard/NeuroZoneCard';
-import MetricsConstellation from 'features/child/components/dashboard/MetricsConstellation';
+import ProfileActivitySummary from 'features/child/components/dashboard/MetricsConstellation';
 import AccessibilityDock from 'features/child/components/dashboard/AccessibilityDock';
 import SmartRecommendationsPanel from 'features/child/components/dashboard/SmartRecommendationsPanel';
 import FocusTimerModal from 'features/child/components/dashboard/FocusTimerModal';
@@ -415,7 +415,7 @@ const ChildDashboardPage: React.FC = () => {
                 onStartActivity={handleStartActivity}
               />
             ))}
-            <MetricsConstellation neuroTypes={neuroTypes} />
+            <ProfileActivitySummary neuroTypes={neuroTypes} />
             <AccessibilityDock neuroTypes={neuroTypes} />
             <SmartRecommendationsPanel
               neuroTypes={neuroTypes}

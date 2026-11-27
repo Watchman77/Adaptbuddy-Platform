@@ -20,8 +20,8 @@ const DyslexiaReadingProgressPanel: React.FC = () => {
   }, [allPhonicsSessions, isReady]);
   const latest = sessions[0];
   const latestPhonics = phonicsSessions[0];
-  const wordsRead = sessions.reduce((total, session) => total + session.wordsRead, 0);
-  const sentencesRead = sessions.reduce((total, session) => total + session.sentencesCompleted, 0);
+  const wordsInMarkedSentences = sessions.reduce((total, session) => total + session.wordsRead, 0);
+  const sentencesMarked = sessions.reduce((total, session) => total + session.sentencesCompleted, 0);
   const soundsPractised = phonicsSessions.reduce(
     (total, session) => total + session.completedSoundIds.length,
     0,
@@ -87,13 +87,13 @@ const DyslexiaReadingProgressPanel: React.FC = () => {
         <div className="grid shrink-0 grid-cols-3 gap-3">
           <div className="rounded-2xl bg-white/90 p-4 text-center shadow-sm dark:bg-gray-950/80">
             <Type className="mx-auto h-5 w-5 text-violet-600" aria-hidden />
-            <p className="mt-2 text-2xl font-black text-adapt-navy dark:text-gray-100">{wordsRead}</p>
-            <p className="text-xs font-bold text-slate-500">words today</p>
+            <p className="mt-2 text-2xl font-black text-adapt-navy dark:text-gray-100">{wordsInMarkedSentences}</p>
+            <p className="text-xs font-bold text-slate-500">words in marked sentences</p>
           </div>
           <div className="rounded-2xl bg-white/90 p-4 text-center shadow-sm dark:bg-gray-950/80">
             <Headphones className="mx-auto h-5 w-5 text-sky-600" aria-hidden />
-            <p className="mt-2 text-2xl font-black text-adapt-navy dark:text-gray-100">{sentencesRead}</p>
-            <p className="text-xs font-bold text-slate-500">sentences today</p>
+            <p className="mt-2 text-2xl font-black text-adapt-navy dark:text-gray-100">{sentencesMarked}</p>
+            <p className="text-xs font-bold text-slate-500">sentences marked today</p>
           </div>
           <div className="rounded-2xl bg-white/90 p-4 text-center shadow-sm dark:bg-gray-950/80">
             <Ear className="mx-auto h-5 w-5 text-emerald-600" aria-hidden />

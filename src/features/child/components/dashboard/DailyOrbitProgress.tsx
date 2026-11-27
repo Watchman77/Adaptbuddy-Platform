@@ -19,7 +19,6 @@ interface DailyOrbitProgressProps {
 
 const DailyOrbitProgress: React.FC<DailyOrbitProgressProps> = ({ activityIds, onMoodCheck }) => {
   const completions = useChildProgressStore((s) => s.completions);
-  const focusMinutes = useChildProgressStore((s) => s.focusMinutesToday);
   const todayMood = useChildProgressStore((s) => s.todayMood);
   const { childId, isReady } = useChildProgressReadAccess();
   const sessionUserId = useChildSessionStore((s) => s.userId);
@@ -36,6 +35,9 @@ const DailyOrbitProgress: React.FC<DailyOrbitProgressProps> = ({ activityIds, on
   const todayCompletions = isReady
     ? completions.filter((c) => c.completedAt.startsWith(today))
     : [];
+  const focusTimerMinutes = todayCompletions
+    .filter((completion) => completion.activityId === 'adhd-focus-sprint')
+    .reduce((total, completion) => total + completion.durationMinutes, 0);
   const missionCompletions = getDailyMissionCompletions(todayCompletions, activityIds, today);
   const starsToday = todayCompletions.reduce((sum, c) => sum + c.starsEarned, 0);
   const completed = missionCompletions.length;
@@ -77,7 +79,7 @@ const DailyOrbitProgress: React.FC<DailyOrbitProgressProps> = ({ activityIds, on
           aria-valuenow={progressPct}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label="Today's learning progress"
+          aria-label="Today's mission completions"
         />
       </div>
 
@@ -149,8 +151,8 @@ const DailyOrbitProgress: React.FC<DailyOrbitProgressProps> = ({ activityIds, on
           <p className="text-xs text-slate-500">Missions</p>
         </div>
         <div className="rounded-2xl bg-adapt-mist/80 p-4 text-center dark:bg-gray-800/80">
-          <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{isReady ? focusMinutes : 0}</p>
-          <p className="text-xs text-slate-500">Focus min</p>
+          <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{isReady ? focusTimerMinutes : '—'}</p>
+          <p className="text-xs text-slate-500">Logged timer minutes</p>
         </div>
         <div className="rounded-2xl bg-adapt-mist/80 p-4 text-center dark:bg-gray-800/80">
           <Trophy className="mx-auto mb-1 h-5 w-5 text-amber-500" aria-hidden />

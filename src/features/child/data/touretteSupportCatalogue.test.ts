@@ -1,4 +1,4 @@
-import { getAllActivitiesForNeuro, getDailyActivitiesForNeuro, getKnownActivityById, getMetricsForNeuros, isTrackableDailyActivity, NEURO_ACTIVITIES, NEURO_ZONE_META } from './neuroDashboardContent';
+import { getAllActivitiesForNeuro, getDailyActivitiesForNeuro, getKnownActivityById, isTrackableDailyActivity, NEURO_ACTIVITIES, NEURO_ZONE_META } from './neuroDashboardContent';
 import { getReadySupportSuggestions } from './supportSuggestions';
 import { BREAK_MESSAGES, FLOW_BOARDS, isTouretteSupportActivity, TOURETTE_SUPPORT_IDS } from '../components/dashboard/touretteSupportContent';
 
@@ -35,7 +35,6 @@ test('suggestions deduplicate and filter already-completed support tools', () =>
 });
 
 test('practice labels do not misreport tic reduction, calmness or official break permission', () => {
-  expect(getMetricsForNeuros(['tourettes'])).toEqual([expect.objectContaining({ label: 'Support practices', unit: 'sessions' })]);
   expect(getKnownActivityById('tourettes-flex-flow')?.description).toMatch(/in this tab/);
   expect(getKnownActivityById('tourettes-tic-break')?.description).toMatch(/no automatic message or permission/);
   expect(NEURO_ZONE_META.tourettes.tagline).toMatch(/breaks never need to be earned/);
