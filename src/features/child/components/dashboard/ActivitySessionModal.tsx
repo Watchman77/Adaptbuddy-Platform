@@ -64,7 +64,13 @@ const ADHD_FIRST_STEPS = [
 
 const ADHD_RESCUE_OPTIONS = ['too hard', 'too boring', 'too noisy', 'too many steps', 'do not know where to start'];
 
-const ADHD_TASK_BLOCKERS = ['too big', 'too boring', 'too many steps', 'do not know where to start', 'need an example'];
+const ADHD_TASK_BLOCKER_TIPS = {
+  'too big': 'Pick one small part and work on just that part.',
+  'too boring': 'Try one short step, then choose a quick break.',
+  'too many steps': 'Look at just the first step for now.',
+  'do not know where to start': 'Get one thing you need and try the first step.',
+  'need an example': 'Ask a trusted adult to show you one example.',
+};
 
 const ADHD_BREAK_OPTIONS = [
   {
@@ -161,12 +167,14 @@ const buildAdhdTaskSteps = (task: string): string[] => {
 
 interface ActivitySessionModalProps {
   activity: NeuroActivity;
+  isReplay?: boolean;
   onClose: () => void;
   onComplete: (result?: ActivitySessionResult) => void;
 }
 
 const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
   activity,
+  isReplay = false,
   onClose,
   onComplete,
 }) => {
@@ -183,8 +191,8 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
   const [adhdEnergy, setAdhdEnergy] = useState('scattered');
   const [adhdStep, setAdhdStep] = useState('Open the task and read only the first instruction.');
   const [adhdRescue, setAdhdRescue] = useState('too many steps');
-  const [adhdTaskText, setAdhdTaskText] = useState('Write a paragraph about plants');
-  const [adhdTaskBlocker, setAdhdTaskBlocker] = useState('too many steps');
+  const [adhdTaskText, setAdhdTaskText] = useState('');
+  const [adhdTaskBlocker, setAdhdTaskBlocker] = useState<keyof typeof ADHD_TASK_BLOCKER_TIPS>('too many steps');
   const [adhdBreakState, setAdhdBreakState] = useState('restless');
 
   const moveDayCard = useCallback((index: number, direction: -1 | 1) => {
@@ -256,21 +264,6 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
       return;
     }
 
-    if (activity.id === 'adhd-task-breakdown') {
-      onComplete({
-        adhdSupportSignal: {
-          energyId: 'task-breakdown',
-          energyLabel: 'Task breakdown',
-          firstStep: adhdTaskSteps[0],
-          rescueReason: adhdTaskBlocker,
-          supportPlan: `Keep the task visible as ${adhdTaskSteps.length} tiny steps. Praise the start, then reveal one next step at a time.`,
-          taskTitle: adhdTaskText.trim() || 'Classroom task',
-          breakdownSteps: adhdTaskSteps,
-        },
-      });
-      return;
-    }
-
     if (activity.id === 'adhd-break-prescription') {
       onComplete({
         adhdSupportSignal: {
@@ -287,7 +280,7 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
     }
 
     onComplete();
-  }, [activity.id, adhdRescue, adhdStep, adhdTaskBlocker, adhdTaskSteps, adhdTaskText, onComplete, selectedAdhdBreak, selectedAdhdEnergy]);
+  }, [activity.id, adhdRescue, adhdStep, onComplete, selectedAdhdBreak, selectedAdhdEnergy]);
 
   const activityBody = useMemo(() => {
     if (isTouretteSupportActivity(activity.id)) {
@@ -621,8 +614,6 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
     }
 
     if (activity.id === 'adhd-task-breakdown') {
-      const supportPreview = `Task: ${adhdTaskText.trim() || 'Classroom task'}. Blocker: ${adhdTaskBlocker}. First step: ${adhdTaskSteps[0]}`;
-
       return (
         <div className="space-y-4">
           <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/25">
@@ -632,6 +623,9 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
             <label className="mt-3 block">
               <span className="sr-only">Task to break down</span>
               <textarea
+                autoComplete="off"
+                spellCheck={false}
+                aria-describedby="task-text-privacy"
                 value={adhdTaskText}
                 onChange={(event) => setAdhdTaskText(event.target.value)}
                 rows={3}
@@ -639,6 +633,9 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
                 placeholder="Type the task here"
               />
             </label>
+            <p id="task-text-privacy" className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              Your task text stays here while this activity is open. Closing it clears what you typed.
+            </p>
           </section>
 
           <section className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
@@ -646,11 +643,12 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
               What is blocking the start?
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              {ADHD_TASK_BLOCKERS.map((blocker) => (
+              {(Object.keys(ADHD_TASK_BLOCKER_TIPS) as (keyof typeof ADHD_TASK_BLOCKER_TIPS)[]).map((blocker) => (
                 <button
                   key={blocker}
                   type="button"
                   onClick={() => setAdhdTaskBlocker(blocker)}
+                  aria-pressed={adhdTaskBlocker === blocker}
                   className={`rounded-full px-3 py-2 text-xs font-bold capitalize ${
                     adhdTaskBlocker === blocker
                       ? 'bg-adapt-navy text-white dark:bg-adapt-cyan dark:text-gray-950'
@@ -661,6 +659,9 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
                 </button>
               ))}
             </div>
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300" aria-live="polite">
+              {ADHD_TASK_BLOCKER_TIPS[adhdTaskBlocker]}
+            </p>
           </section>
 
           <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/25">
@@ -682,14 +683,6 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
             </ol>
           </section>
 
-          <section className="rounded-2xl border border-adapt-indigo/15 bg-adapt-indigo/5 p-4 dark:border-adapt-cyan/20 dark:bg-adapt-cyan/10">
-            <p className="text-xs font-black uppercase tracking-wide text-adapt-indigo dark:text-adapt-cyan">
-              Teacher insight preview
-            </p>
-            <p className="mt-2 text-sm font-semibold leading-6 text-slate-700 dark:text-gray-200">
-              {supportPreview}
-            </p>
-          </section>
         </div>
       );
     }
@@ -792,6 +785,7 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
     if (activity.id === 'dyslexia-overlay-read') {
       return (
         <DyslexiaOverlayReaderActivity
+          isReplay={isReplay}
           onComplete={(session, preferences) => onComplete({
             dyslexiaReadingSession: session,
             dyslexiaReaderPreferences: preferences,
@@ -811,6 +805,7 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
     if (activity.id === 'dyscalculia-number-line') {
       return (
         <DyscalculiaNumberLineActivity
+          isReplay={isReplay}
           onComplete={(session) => onComplete({ dyscalculiaSession: session })}
         />
       );
@@ -852,7 +847,7 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
         </ul>
       </div>
     );
-  }, [activity.id, adhdBreakState, adhdEnergy, adhdRescue, adhdStep, adhdTaskBlocker, adhdTaskSteps, adhdTaskText, dayCards, moveDayCard, onComplete, patternAnswer, selectedAdhdBreak, selectedAdhdEnergy, selectedFeeling, storyScenario]);
+  }, [activity.id, adhdBreakState, adhdEnergy, adhdRescue, adhdStep, adhdTaskBlocker, adhdTaskSteps, dayCards, isReplay, moveDayCard, onComplete, patternAnswer, selectedAdhdBreak, selectedAdhdEnergy, selectedFeeling, storyScenario]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
@@ -872,7 +867,11 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
               </div>
               <div>
                 <h2 id="activity-session-title" className="text-xl font-bold text-adapt-navy dark:text-gray-100">{activity.title}</h2>
-                <p className="text-sm text-slate-500">{(isVisualStressActivity(activity.id) || isSpeechLanguageActivity(activity.id) || isExecutiveFunctionActivity(activity.id)) ? 'At your pace' : `${activity.durationMinutes} min`} · +{activity.starsReward} stars</p>
+                <p className="text-sm text-slate-500">
+                  {isReplay ? 'Already counted today. Practise at your own pace.' : (
+                    <>{(isVisualStressActivity(activity.id) || isSpeechLanguageActivity(activity.id) || isExecutiveFunctionActivity(activity.id)) ? 'At your pace' : `${activity.durationMinutes} min`} · +{activity.starsReward} stars</>
+                  )}
+                </p>
               </div>
             </div>
             <button
@@ -903,8 +902,8 @@ const ActivitySessionModal: React.FC<ActivitySessionModalProps> = ({
               className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 to-adapt-teal py-3.5 font-bold text-white shadow-md transition hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:scale-100"
             >
               <Check className="h-5 w-5" aria-hidden />
-              Mark Complete
-              <Star className="h-4 w-4 fill-amber-300 text-amber-300" aria-hidden />
+              {isReplay ? 'Finish practice' : 'Mark Complete'}
+              {!isReplay && <Star className="h-4 w-4 fill-amber-300 text-amber-300" aria-hidden />}
             </button>
           ) : null}
         </div>

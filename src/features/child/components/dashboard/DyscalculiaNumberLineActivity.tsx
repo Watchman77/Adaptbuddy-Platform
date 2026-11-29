@@ -35,6 +35,7 @@ const CONFIDENCE_OPTIONS: Array<{
 ];
 
 interface DyscalculiaNumberLineActivityProps {
+  isReplay?: boolean;
   onComplete: (session: DyscalculiaSessionInput) => void;
 }
 
@@ -103,6 +104,7 @@ const CounterDots: React.FC<{ problem: NumberLineProblem }> = ({ problem }) => {
 };
 
 const DyscalculiaNumberLineActivity: React.FC<DyscalculiaNumberLineActivityProps> = ({
+  isReplay = false,
   onComplete,
 }) => {
   const [sessionId] = useState(createSessionId);
@@ -332,8 +334,8 @@ const DyscalculiaNumberLineActivity: React.FC<DyscalculiaNumberLineActivityProps
         disabled={attemptedProblemIds.size === 0 || confidence === null}
         className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 to-adapt-teal px-5 py-3.5 font-bold text-white shadow-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45"
       >
-        <Save className="h-5 w-5" aria-hidden />
-        Save practice
+        {isReplay ? <Check className="h-5 w-5" aria-hidden /> : <Save className="h-5 w-5" aria-hidden />}
+        {isReplay ? 'Finish practice' : 'Save practice'}
       </button>
     </div>
   );

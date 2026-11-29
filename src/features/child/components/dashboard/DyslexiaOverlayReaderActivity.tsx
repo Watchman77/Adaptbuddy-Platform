@@ -12,6 +12,7 @@ import {
 import { useChildProgressReadAccess } from 'features/child/store/childProgressReadAccess';
 
 interface DyslexiaOverlayReaderActivityProps {
+  isReplay?: boolean;
   onComplete: (
     session: DyslexiaReadingSessionInput,
     preferences: DyslexiaReaderPreferencesInput,
@@ -67,7 +68,7 @@ const levelStyles: Record<DyslexiaReadingPassage['level'], string> = {
 
 const countWords = (sentence: string) => sentence.trim().split(/\s+/).filter(Boolean).length;
 
-const DyslexiaOverlayReaderActivity: React.FC<DyslexiaOverlayReaderActivityProps> = ({ onComplete }) => {
+const DyslexiaOverlayReaderActivity: React.FC<DyslexiaOverlayReaderActivityProps> = ({ isReplay = false, onComplete }) => {
   const savedPreferences = useChildProgressStore((state) => state.dyslexiaReaderPreferences);
   const { childId, isReady } = useChildProgressReadAccess();
   const [sessionOwnerId, setSessionOwnerId] = useState<string | null>(
@@ -183,6 +184,8 @@ const DyslexiaOverlayReaderActivity: React.FC<DyslexiaOverlayReaderActivityProps
       preferences,
     );
   };
+
+  const saveLabel = progress === 100 ? 'Save setup and finish' : 'Save partial overlay reading';
 
   return (
     <div className="space-y-4">
@@ -472,7 +475,7 @@ const DyslexiaOverlayReaderActivity: React.FC<DyslexiaOverlayReaderActivityProps
             className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-600 to-violet-600 px-5 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Check className="h-4 w-4" aria-hidden />
-            {progress === 100 ? 'Save setup and finish' : 'Save partial overlay reading'}
+            {isReplay ? 'Finish practice' : saveLabel}
           </button>
         </div>
       </section>
