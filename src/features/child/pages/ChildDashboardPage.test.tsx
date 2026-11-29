@@ -134,6 +134,27 @@ describe('ChildDashboardPage ADHD signal handoff', () => {
     warnSpy.mockRestore();
   });
 
+  it('counts Task Breakdown Buddy without storing the task or syncing an ADHD support signal', () => {
+    render(
+      <MemoryRouter>
+        <ChildDashboardPage />
+      </MemoryRouter>,
+    );
+
+    const card = screen.getByRole('heading', { name: 'Task Breakdown Buddy' }).closest('li')!;
+    fireEvent.click(within(card).getByRole('button', { name: 'Start activity' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Task to break down' }), {
+      target: { value: 'Write two sentences about a park' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Mark Complete' }));
+
+    const progress = useChildProgressStore.getState();
+    expect(progress.completions).toEqual([expect.objectContaining({ activityId: 'adhd-task-breakdown' })]);
+    expect(progress.adhdSupportSignals).toEqual([]);
+    expect(mockSyncAdhdSupportSignal).not.toHaveBeenCalled();
+    expect(JSON.stringify({ ...window.localStorage })).not.toContain('Write two sentences about a park');
+  });
+
   it('persists the Quest Chain badge after the activity closes', () => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date('2026-09-05T09:30:00.000Z'));
@@ -257,7 +278,7 @@ describe('ChildDashboardPage ADHD signal handoff', () => {
     }
   });
 
-  it('persists Colored Overlay Reader progress and comfort preferences', () => {
+  it('records the first overlay session and leaves that progress unchanged during replay', () => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date('2026-09-02T10:00:00.000Z'));
     mockNeuroTypes = ['dyslexia'];
@@ -304,6 +325,15 @@ describe('ChildDashboardPage ADHD signal handoff', () => {
           starsEarned: 3,
         }),
       ]);
+
+      fireEvent.click(within(overlayCard).getByRole('button', { name: 'Practise again' }));
+      expect(screen.getByText('Already counted today. Practise at your own pace.')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Cream' }));
+      fireEvent.click(screen.getByRole('button', { name: 'I read this line' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Finish practice' }));
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(useChildProgressStore.getState()).toBe(progress);
     } finally {
       jest.useRealTimers();
     }

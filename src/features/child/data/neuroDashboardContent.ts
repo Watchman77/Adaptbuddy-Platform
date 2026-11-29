@@ -325,7 +325,7 @@ export const NEURO_ACTIVITIES: NeuroActivity[] = [
     id: 'adhd-task-breakdown',
     neuroId: 'adhd',
     title: 'Task Breakdown Buddy',
-    description: 'Turn one big classroom task into tiny first steps with a support signal',
+    description: 'Turn one big classroom task into tiny first steps',
     durationMinutes: 7,
     category: 'focus',
     icon: BookOpen,
@@ -709,6 +709,19 @@ export const ACCESSIBILITY_TOOLS: NeuroAccessibilityTool[] = [
   { id: 'tool-writing', neuroIds: ['dysgraphia', 'dyslexia', 'dyspraxia', 'tourettes'], label: 'Voice Writing', description: 'Speak instead of type', icon: Mic, action: 'writing' },
   { id: 'tool-pronunciation', neuroIds: Array.from(PRONUNCIATION_NEURO_IDS), label: 'Pronounce', description: 'Listen, repeat, practise words', icon: Mic, action: 'pronunciation' },
 ];
+
+const REOPENABLE_ACTIVITY_IDS = new Set([
+  'autism-visual-schedule',
+  'adhd-task-breakdown',
+  'dyslexia-overlay-read',
+  'dyscalculia-number-line',
+  'tourettes-flex-flow',
+  'tourettes-tic-break',
+]);
+
+export function canReopenCompletedActivity(activityId: string): boolean {
+  return REOPENABLE_ACTIVITY_IDS.has(activityId);
+}
 
 /** A daily mission must have an in-place completion path that records real work. */
 export function isTrackableDailyActivity(activity: NeuroActivity): boolean {

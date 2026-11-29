@@ -108,34 +108,24 @@ describe('ActivitySessionModal ADHD results', () => {
     });
   });
 
-  it('returns a task title and generated tiny steps from Task Breakdown Buddy', () => {
+  it('builds steps from task text without passing it or a support signal to completion', () => {
     const onComplete = jest.fn<void, [ActivitySessionResult?]>();
-    render(
-      <ActivitySessionModal
-        activity={getActivity('adhd-task-breakdown')}
-        onClose={jest.fn()}
-        onComplete={onComplete}
-      />,
-    );
+    const activity = getActivity('adhd-task-breakdown');
+    const modal = <ActivitySessionModal activity={activity} onClose={jest.fn()} onComplete={onComplete} />;
+    const { unmount } = render(modal);
+    const task = screen.getByRole('textbox', { name: 'Task to break down' });
 
-    fireEvent.change(screen.getByPlaceholderText('Type the task here'), {
-      target: { value: 'Read chapter 2' },
-    });
+    expect(task).toHaveValue('');
+    fireEvent.change(task, { target: { value: 'Read chapter 2' } });
+    expect(screen.getByText('Read the heading and first two lines.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'need an example' }));
+    expect(screen.getByText('Ask a trusted adult to show you one example.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /mark complete/i }));
 
-    expect(onComplete).toHaveBeenCalledWith({
-      adhdSupportSignal: expect.objectContaining({
-        energyId: 'task-breakdown',
-        taskTitle: 'Read chapter 2',
-        firstStep: 'Read the heading and first two lines.',
-        breakdownSteps: [
-          'Read the heading and first two lines.',
-          'Point to one important word.',
-          'Read one small section.',
-          'Say or write one thing you remember.',
-        ],
-      }),
-    });
+    expect(onComplete.mock.calls).toEqual([[]]);
+    unmount();
+    render(modal);
+    expect(screen.getByRole('textbox', { name: 'Task to break down' })).toHaveValue('');
   });
 
   it('returns a regulation plan from Break Prescription', () => {

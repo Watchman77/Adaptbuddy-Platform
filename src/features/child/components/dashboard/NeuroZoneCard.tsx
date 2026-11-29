@@ -3,6 +3,7 @@ import { Check, Clock, Construction, Play, Star } from 'lucide-react';
 import { NEURO_OPTION_MAP } from 'constants/neuroOptions';
 import {
   NEURO_ZONE_META,
+  canReopenCompletedActivity,
   isTrackableDailyActivity,
   type NeuroActivity,
 } from 'features/child/data/neuroDashboardContent';
@@ -61,9 +62,7 @@ const NeuroZoneCard: React.FC<NeuroZoneCardProps> = ({ neuroId, activities, onSt
           const planned = activity.availability === 'planned';
           const trackable = !planned && isTrackableDailyActivity(activity);
           const done = trackable && isCompleted(activity.id);
-          // Daily recording must not remove access to these support tools.
-          const reopenableSupport = activity.neuroId === 'tourettes'
-            && (activity.id === 'tourettes-flex-flow' || activity.id === 'tourettes-tic-break');
+          const reopenable = canReopenCompletedActivity(activity.id);
           const ActivityIcon = activity.icon;
 
           return (
@@ -109,10 +108,12 @@ const NeuroZoneCard: React.FC<NeuroZoneCardProps> = ({ neuroId, activities, onSt
                             <Clock className="h-3 w-3" aria-hidden />
                             {activity.durationMinutes} min
                           </span>
-                          <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-amber-600">
-                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden />
-                            +{activity.starsReward}
-                          </span>
+                          {!done && (
+                            <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-amber-600">
+                              <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden />
+                              +{activity.starsReward}
+                            </span>
+                          )}
                         </>
                       ) : (
                         <span className="text-xs font-semibold text-slate-500 dark:text-gray-400">
@@ -141,12 +142,14 @@ const NeuroZoneCard: React.FC<NeuroZoneCardProps> = ({ neuroId, activities, onSt
                         <Check className="h-4 w-4" aria-hidden />
                         Completed!
                       </span>
-                      {reopenableSupport && <button
+                      {reopenable && <button
                         type="button"
                         disabled={!isReady}
                         onClick={() => onStartActivity(activity)}
                         className="min-h-12 rounded-full border-2 border-purple-300 bg-white px-5 py-3 font-bold text-purple-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 dark:border-purple-700 dark:bg-slate-900 dark:text-purple-100"
-                      >Use support tool again</button>}
+                      >
+                        {activity.neuroId === 'tourettes' ? 'Use support tool again' : 'Practise again'}
+                      </button>}
                     </div>
                   ) : (
                     <button

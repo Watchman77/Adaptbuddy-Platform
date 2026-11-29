@@ -19,6 +19,24 @@ test.each(['tourettes-flex-flow', 'tourettes-tic-break'])('completed %s retains 
   expect(useChildProgressStore.getState().completions).toHaveLength(1);
 });
 
+test.each([
+  'autism-visual-schedule',
+  'adhd-task-breakdown',
+  'dyslexia-overlay-read',
+  'dyscalculia-number-line',
+])('completed %s can be reopened from its card without awarding stars on launch', id => {
+  const activity = getKnownActivityById(id)!;
+  useChildProgressStore.getState().completeActivity(id, activity.neuroId, activity.starsReward, 1);
+  const onStart = jest.fn();
+  render(<NeuroZoneCard neuroId={activity.neuroId} activities={[activity]} onStartActivity={onStart} />);
+
+  expect(screen.getByText('Completed!')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Practise again' }));
+  expect(onStart).toHaveBeenCalledWith(activity);
+  expect(useChildProgressStore.getState().completions).toHaveLength(1);
+  expect(useChildProgressStore.getState().starsTotal).toBe(activity.starsReward);
+});
+
 test.each(['tourettes-creative-free', 'adhd-focus-coach'])('the completion launch policy for unrelated %s stays unchanged', id => {
   const activity = getKnownActivityById(id)!;
   useChildProgressStore.getState().completeActivity(id, activity.neuroId, activity.starsReward, 0.1);

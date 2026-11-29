@@ -26,6 +26,7 @@ import TeacherAssignmentsPanel from 'features/child/components/dashboard/Teacher
 import NowNextLaterBoard from 'features/child/components/NowNextLaterBoard';
 import AuthSuccessBanner from 'components/auth/AuthSuccessBanner';
 import {
+  canReopenCompletedActivity,
   getActivitiesForNeuros,
   getAllActivitiesForNeuro,
   type NeuroActivity,
@@ -58,7 +59,7 @@ const ChildDashboardPage: React.FC = () => {
       : null;
 
   const [showJournal, setShowJournal] = useState(false);
-  const [activeActivity, setActiveActivity] = useState<NeuroActivity | null>(null);
+  const [activeActivity, setActiveActivity] = useState<{ activity: NeuroActivity; isReplay: boolean } | null>(null);
   const [showFocusTimer, setShowFocusTimer] = useState(false);
   const [celebration, setCelebration] = useState<string | null>(null);
   const journalOwnerIdRef = useRef<string | null>(null);
@@ -189,10 +190,14 @@ const ChildDashboardPage: React.FC = () => {
       }
 
       const expectedOwnerId = childId;
-      if (!getReadyChildProgressForOwner(expectedOwnerId)) return;
+      const progress = getReadyChildProgressForOwner(expectedOwnerId);
+      if (!progress) return;
 
       activityOwnerIdRef.current = expectedOwnerId;
-      setActiveActivity(activity);
+      setActiveActivity({
+        activity,
+        isReplay: canReopenCompletedActivity(activity.id) && progress.isActivityCompletedToday(activity.id),
+      });
     },
     [childId, navigate, openJournal],
   );
@@ -200,6 +205,7 @@ const ChildDashboardPage: React.FC = () => {
   const handleActivityComplete = useCallback((
     expectedOwnerId: string,
     activity: NeuroActivity,
+    isReplay: boolean,
     result?: ActivitySessionResult,
   ) => {
     const progress = getReadyChildProgressForOwner(expectedOwnerId);
@@ -208,11 +214,11 @@ const ChildDashboardPage: React.FC = () => {
       return;
     }
 
-    // Reopening support is allowed without duplicate records or star claims.
-    if (activity.neuroId === 'tourettes'
-      && (activity.id === 'tourettes-flex-flow' || activity.id === 'tourettes-tic-break')
-      && progress.isActivityCompletedToday(activity.id)) {
-      showCelebrationForOwner(expectedOwnerId, 'Your support tool stays available. The first practice today was already recorded; no extra stars were added.', 4000);
+    if (isReplay || (canReopenCompletedActivity(activity.id) && progress.isActivityCompletedToday(activity.id))) {
+      const message = activity.neuroId === 'tourettes'
+        ? 'Your support tool stays available. The first practice today was already recorded; no extra stars were added.'
+        : 'You practised again. Your progress for today was already recorded.';
+      showCelebrationForOwner(expectedOwnerId, message, 4000);
       closeActivity(expectedOwnerId);
       return;
     }
@@ -435,12 +441,14 @@ const ChildDashboardPage: React.FC = () => {
 
       {activeActivity && activityOwnerIdRef.current && (
         <ActivitySessionModal
-          activity={activeActivity}
+          activity={activeActivity.activity}
+          isReplay={activeActivity.isReplay}
           onClose={closeActivity.bind(null, activityOwnerIdRef.current)}
           onComplete={handleActivityComplete.bind(
             null,
             activityOwnerIdRef.current,
-            activeActivity,
+            activeActivity.activity,
+            activeActivity.isReplay,
           )}
         />
       )}
