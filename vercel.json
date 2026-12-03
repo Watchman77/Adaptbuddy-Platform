@@ -1,4 +1,15 @@
 {
+  "redirects": [
+    { "source": "/evidence", "destination": "/", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/:segment([aA][dD][mM][iI][nN])/:path*",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/|static/).*)",
