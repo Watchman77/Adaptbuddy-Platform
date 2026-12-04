@@ -203,11 +203,6 @@ const LoginPage: React.FC = () => {
                 Enter as guest
               </Link>
             </p>
-            <p className="mt-3 text-center text-xs text-slate-400 dark:text-gray-500">
-              <Link to={ROUTES.ADMIN_LOGIN} className="hover:text-adapt-indigo dark:hover:text-adapt-cyan">
-                Admin console
-              </Link>
-            </p>
           </div>
         </div>
       </div>
