@@ -5,7 +5,6 @@ import { ROUTES } from 'constants/routes';
 const footerLinks = [
   { label: 'Privacy & safety', href: `${ROUTES.TRUST_AND_SAFETY}#privacy` },
   { label: 'Accessibility', href: `${ROUTES.TRUST_AND_SAFETY}#accessibility` },
-  { label: 'Product evidence', href: ROUTES.EVIDENCE },
 ];
 
 const LandingFooter: React.FC = () => (
