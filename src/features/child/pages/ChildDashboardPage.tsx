@@ -330,6 +330,7 @@ const ChildDashboardPage: React.FC = () => {
         {isAdultLearnerRole(profile?.role) && <IndependentBuddyBanner firstName={firstName} />}
 
         <DashboardHero
+          childId={childId}
           firstName={firstName}
           neuroTypes={neuroTypes}
           todayProgress={todayProgress}

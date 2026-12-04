@@ -247,8 +247,17 @@ async function authenticate(req) {
   const token = bearerToken(req);
   if (!token) return { status: 401, error: 'Please sign in to use Buddy.' };
 
-  const supabaseUrl = text(process.env.SUPABASE_URL || process.env.REACT_APP_SUPABASE_URL, 500).replace(/\/+$/, '');
-  const supabaseAnonKey = text(process.env.SUPABASE_ANON_KEY || process.env.REACT_APP_SUPABASE_ANON_KEY, 1000);
+  // Keep the URL and public key from one environment namespace. The browser
+  // pair is canonical for this deployment, so the API validates the same
+  // session that the React client issued. The server aliases remain a fallback
+  // for deployments that do not expose the React-prefixed variables.
+  const browserUrl = text(process.env.REACT_APP_SUPABASE_URL, 500).replace(/\/+$/, '');
+  const browserAnonKey = text(process.env.REACT_APP_SUPABASE_ANON_KEY, 1000);
+  const serverUrl = text(process.env.SUPABASE_URL, 500).replace(/\/+$/, '');
+  const serverAnonKey = text(process.env.SUPABASE_ANON_KEY, 1000);
+  const [supabaseUrl, supabaseAnonKey] = browserUrl && browserAnonKey
+    ? [browserUrl, browserAnonKey]
+    : [serverUrl, serverAnonKey];
   if (!supabaseUrl || !supabaseAnonKey) {
     return { status: 503, error: 'Buddy sign-in checks are not configured yet.' };
   }

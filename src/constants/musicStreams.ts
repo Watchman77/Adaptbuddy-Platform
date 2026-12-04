@@ -15,7 +15,6 @@ export interface MusicStream {
 export const GLOBAL_YOUTUBE_LIVE_VIDEO_ID = 'X4VbdwhkE10';
 export const GLOBAL_YOUTUBE_LIVE_URL =
   'https://www.youtube.com/live/X4VbdwhkE10?si=BZi5kBXB6Llh9cun';
-export const GLOBAL_MUSIC_AUTOPLAY_DELAY_MS = 3_000;
 export const GLOBAL_MUSIC_DEFAULT_VOLUME = 20;
 
 export const GLOBAL_YOUTUBE_STREAM: MusicStream = {
@@ -26,13 +25,6 @@ export const GLOBAL_YOUTUBE_STREAM: MusicStream = {
   sourceLabel: 'YouTube Live',
   isLive: true,
 };
-
-/** Routes where global music auto-starts after {@link GLOBAL_MUSIC_AUTOPLAY_DELAY_MS} */
-export const GLOBAL_MUSIC_AUTOPLAY_ROUTES = ['/', '/dashboard'] as const;
-
-export function isGlobalMusicAutoplayRoute(pathname: string): boolean {
-  return (GLOBAL_MUSIC_AUTOPLAY_ROUTES as readonly string[]).includes(pathname);
-}
 
 export const MUSIC_STREAMS: MusicStream[] = [
   {

@@ -46,6 +46,7 @@ function jsonResponse(status, body) {
 function installFetch(options = {}) {
   const state = {
     calls: [],
+    requests: [],
     responseBodies: [],
     moderationBodies: [],
     moderationCalls: 0,
@@ -54,6 +55,7 @@ function installFetch(options = {}) {
 
   global.fetch = async (url, requestOptions = {}) => {
     state.calls.push(String(url));
+    state.requests.push({ url: String(url), options: requestOptions });
 
     if (String(url).endsWith('/auth/v1/user')) {
       return options.authValid === false
@@ -145,6 +147,20 @@ async function run() {
   const invalidAuth = await request('Help with homework');
   assert.equal(invalidAuth.statusCode, 401);
   assert.equal(invalidAuthState.calls.filter((url) => url.includes('openai.com')).length, 0);
+
+  process.env.SUPABASE_URL = 'https://stale-project.supabase.co';
+  process.env.SUPABASE_ANON_KEY = 'stale-public-key';
+  try {
+    const canonicalEnvState = installFetch();
+    const canonicalEnv = await request('Help with homework');
+    assert.equal(canonicalEnv.statusCode, 200);
+    const authRequest = canonicalEnvState.requests.find(({ url }) => url.endsWith('/auth/v1/user'));
+    assert.equal(authRequest.url, 'https://example.supabase.co/auth/v1/user');
+    assert.equal(authRequest.options.headers.apikey, 'anon-test-only');
+  } finally {
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_ANON_KEY;
+  }
 
   installFetch({ moderationFailureAt: 1 });
   const failClosedInput = await request('Please explain fractions');
