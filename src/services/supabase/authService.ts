@@ -123,7 +123,7 @@ export function isAdminProfile(profile: Profile | null | undefined): boolean {
 export function getRouteForProfile(profile: Profile): string {
   if (profile.role === 'admin') {
     if (profile.is_authorized === false || profile.status === 'suspended') {
-      return ROUTES.ADMIN_LOGIN;
+      return ROUTES.LOGIN;
     }
     return ROUTES.ADMIN_DASHBOARD;
   }
