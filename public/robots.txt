@@ -1,3 +1,11 @@
-# https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+# Sensitive application paths are excluded from crawling.
+# X-Robots-Tag headers supply de-indexing instructions for known URLs.
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /teacher
+Disallow: /parent-hub
+Disallow: /activity-log
+Disallow: /settings
+Disallow: /classroom
+Disallow: /evidence
