@@ -1,11 +1,10 @@
 User-agent: *
-# Sensitive application paths are excluded from crawling.
-# X-Robots-Tag headers supply de-indexing instructions for known URLs.
-Disallow: /admin
+# Keep removed URLs crawlable temporarily so search engines can read
+# their X-Robots-Tag: noindex response headers and remove old listings.
+# Do not confuse robots.txt with access control.
 Disallow: /dashboard
-Disallow: /teacher
 Disallow: /parent-hub
+Disallow: /teacher
 Disallow: /activity-log
 Disallow: /settings
 Disallow: /classroom
-Disallow: /evidence
