@@ -20,7 +20,7 @@ const RequireAdminRoute: React.FC<RequireAdminRouteProps> = ({ children }) => {
   }
 
   if (!user || !isAdminProfile(profile)) {
-    return <Navigate to={ROUTES.ADMIN_LOGIN} replace />;
+    return <Navigate to={ROUTES.LOGIN} replace />;
   }
 
   if (profile?.status === 'suspended' || profile?.is_authorized === false) {
@@ -30,7 +30,7 @@ const RequireAdminRoute: React.FC<RequireAdminRouteProps> = ({ children }) => {
         <p className="max-w-md text-sm text-gray-400">
           Your administrator account is not authorized. Contact a superadmin.
         </p>
-        <a href={ROUTES.ADMIN_LOGIN} className="text-sm text-indigo-400 hover:underline">
+        <a href={ROUTES.LOGIN} className="text-sm text-indigo-400 hover:underline">
           Back to admin login
         </a>
       </div>
