@@ -196,7 +196,7 @@ const SpeechLanguageActivity: React.FC<Props> = ({ activityId, onComplete }) => 
   if (!validScope) return <p role="status">This child session has changed or is not ready for this tool. Close and reopen the activity.</p>;
   if (recorded) return <p role="status">Practice recorded. You can close this activity.</p>;
   return <div className="min-w-0 space-y-4 text-slate-900 dark:text-slate-100">
-    <p className="rounded-xl border border-cyan-700 p-3">Point, read or speak — each way counts equally. These are educational practice tools, not speech therapy or assessment. No microphone is used.</p>
+    <p className="rounded-xl border border-cyan-700 p-3">You can point, read or speak. Each way counts equally. These are educational practice tools, not speech therapy or assessment. No microphone is used.</p>
     <p className="text-sm">Your choices stay in this open activity. Recording adds a practice completion and visible session time, not your words or answers. Closing discards the choices.</p>
     <button type="button" className={BUTTON} onClick={() => setPaused((value) => !value)}>{paused ? 'Continue practice' : 'Pause practice'}</button>
     {paused && <p role="status">Practice paused. Your choices stay here until you close the activity.</p>}

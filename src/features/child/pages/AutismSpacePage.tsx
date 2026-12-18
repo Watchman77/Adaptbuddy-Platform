@@ -520,7 +520,7 @@ const AutismSpacePage: React.FC = () => {
       )) {
         console.warn('Autism profile saved locally but could not sync:', error);
         showSavedMessage(
-          'Saved on this device. Online sync did not finish—please try again.',
+          'Saved on this device. Online sync did not finish. Please try again.',
           commit.childId,
           commit.generation,
         );

@@ -85,7 +85,7 @@ const SoundscapeCard: React.FC<SoundscapeCardProps> = ({
 
       {isActive && (
         <p className="mt-4 text-xs font-semibold text-adapt-indigo dark:text-adapt-cyan">
-          {isPlaying ? 'Now playing — tap to pause' : 'Paused — tap to resume'}
+          {isPlaying ? 'Now playing. Tap to pause.' : 'Paused. Tap to resume.'}
         </p>
       )}
     </button>

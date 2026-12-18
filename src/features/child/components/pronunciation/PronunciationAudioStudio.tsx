@@ -90,7 +90,7 @@ const PronunciationAudioStudio = forwardRef<PronunciationAudioHandle, {
     <p className="text-sm">Hear the example with the microphone off. Check your volume first. We use an English voice reported by the browser as on-device; pronunciation and speed vary by device.</p>
     {voiceHint && <p role="status" className="text-sm">{voiceHint}</p>}
     <div className={PANEL}>
-      <h4 className="font-bold">Record and hear yourself — optional</h4>
+      <h4 className="font-bold">Record and hear yourself (optional)</h4>
       <p className="mt-2 text-sm">A clip stays only in this open practice session. It is not uploaded or automatically scored. New recordings replace the old clip. Clips stop at 30 seconds for privacy, not as a challenge.</p>
       <label data-pronunciation-guide="record-consent" className="my-3 flex min-h-12 items-center gap-3"><input type="checkbox" className="h-5 w-5" checked={recordConsent} disabled={!ready} onChange={event => {
         setRecordConsent(event.target.checked); if (!event.target.checked) controller.current?.cancel(true, 'Recording agreement turned off and the temporary clip deleted.');
@@ -104,7 +104,7 @@ const PronunciationAudioStudio = forwardRef<PronunciationAudioHandle, {
       <p className="mt-2 text-sm">After replaying, choose “I said it myself” below to record your self-check. Recording and replay alone do not create a score.</p>
     </div>
     <div className={PANEL}>
-      <h4 className="font-bold">Browser word check — separate option</h4>
+      <h4 className="font-bold">Optional browser word check</h4>
       <p className="mt-2 text-sm">This listens for words and compares recognised text. Your browser’s speech service may send audio away from the device. This is separate from temporary record-and-replay; the clip above is never submitted to that service.</p>
       <label data-pronunciation-guide="word-check" className="my-3 flex min-h-12 items-center gap-3"><input type="checkbox" className="h-5 w-5" checked={checkConsent} disabled={!ready} onChange={event => {
         setCheckConsent(event.target.checked); if (!event.target.checked) controller.current?.cancel(true, 'Browser word-check agreement turned off. Microphone stopped.');

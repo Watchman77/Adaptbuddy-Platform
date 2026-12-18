@@ -40,9 +40,9 @@ const formatDateLabel = (iso: string): string => {
 };
 
 const formatDateTime = (iso: string | null | undefined): string => {
-  if (!iso) return '—';
+  if (!iso) return 'Date not recorded';
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return 'Date not recorded';
   return date.toLocaleString(undefined, {
     month: 'short',
     day: 'numeric',
@@ -53,7 +53,7 @@ const formatDateTime = (iso: string | null | undefined): string => {
 };
 
 const moodLabel = (mood: string | null): string => {
-  if (!mood) return '—';
+  if (!mood) return 'No mood recorded';
   const option = MOOD_PULSE_OPTIONS.find((item) => item.id === mood);
   return option ? `${option.emoji} ${option.label}` : mood;
 };
@@ -388,7 +388,7 @@ const ActivityLog: React.FC = () => {
                               Class code
                             </p>
                             <p className="mt-1 text-sm font-bold text-adapt-navy dark:text-gray-100">
-                              {session.classCode || '—'}
+                              {session.classCode || 'No class code'}
                             </p>
                           </div>
                           <div className="rounded-2xl bg-white px-3 py-3 dark:bg-gray-900">
@@ -429,7 +429,7 @@ const ActivityLog: React.FC = () => {
                                 Final now step
                               </p>
                               <p className="mt-1 text-sm font-bold text-adapt-navy dark:text-gray-100">
-                                {session.nowStep || '—'}
+                                {session.nowStep || 'No current step'}
                               </p>
                             </div>
                             <div className="rounded-2xl border border-sky-100 bg-sky-50/80 px-3 py-3 dark:border-sky-900/40 dark:bg-sky-950/20">
@@ -437,7 +437,7 @@ const ActivityLog: React.FC = () => {
                                 Final next step
                               </p>
                               <p className="mt-1 text-sm font-bold text-adapt-navy dark:text-gray-100">
-                                {session.nextStep || '—'}
+                                {session.nextStep || 'No next step'}
                               </p>
                             </div>
                           </div>

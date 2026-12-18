@@ -251,7 +251,7 @@ const SignupPage: React.FC = () => {
             Create your gentle space.
           </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-gray-300 sepia:text-amber-900/80">
-            Built for kids, parents, and teachers — choose your role to begin.
+            Choose your role to get started with AdaptBuddy.
           </p>
 
           <fieldset className="mt-8">
@@ -362,7 +362,7 @@ const SignupPage: React.FC = () => {
                   type="number"
                   value={age}
                   onChange={(v) => updateForm('age', v)}
-                  placeholder={`${CHILD_MIN_AGE}–${CHILD_MAX_AGE}`}
+                  placeholder={`${CHILD_MIN_AGE} to ${CHILD_MAX_AGE}`}
                   required
                   min={CHILD_MIN_AGE}
                   max={CHILD_MAX_AGE}

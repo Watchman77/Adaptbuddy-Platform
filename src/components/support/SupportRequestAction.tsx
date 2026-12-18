@@ -42,7 +42,7 @@ function RequestForm({ childId, source, urgent }: { childId: string; source: Sou
     {lookupError && <p role="alert">We could not check your adult connections. You can still keep a private record.</p>}
     <label className="block font-semibold">Who can see this request?
       <select className="mt-1 block w-full rounded-lg border p-2" value={recipient} onChange={e => setRecipient(e.target.value)} disabled={loading || saving}>
-        <option value="">Only me — private record</option>
+        <option value="">Only me (private record)</option>
         {adults.map(adult => <option key={adult.id} value={adult.id}>{adult.name}</option>)}
       </select>
     </label>

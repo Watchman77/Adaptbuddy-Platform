@@ -45,9 +45,9 @@ const formatDateLabel = (iso: string): string => {
 };
 
 const formatTimeLabel = (iso: string | null | undefined): string => {
-  if (!iso) return '—';
+  if (!iso) return 'Date not recorded';
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return 'Date not recorded';
   return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 };
 
@@ -212,7 +212,7 @@ const ActivityLogPage: React.FC = () => {
               <p className="text-xs font-black uppercase tracking-wider">Last mood</p>
             </div>
             <p className="mt-2 text-2xl font-extrabold text-adapt-navy dark:text-gray-100">
-              {summary.lastMood ? `${summary.lastMood.emoji} ${summary.lastMood.label}` : '—'}
+              {summary.lastMood ? `${summary.lastMood.emoji} ${summary.lastMood.label}` : 'No mood recorded'}
             </p>
           </div>
         </section>
@@ -346,7 +346,7 @@ const ActivityLogPage: React.FC = () => {
                                 Now
                               </p>
                               <p className="mt-1 text-sm font-bold text-adapt-navy dark:text-gray-100">
-                                {item.nowStep || '—'}
+                                {item.nowStep || 'No current step'}
                               </p>
                             </div>
                             <div className="rounded-2xl border border-sky-100 bg-sky-50/80 px-3 py-3 dark:border-sky-900/40 dark:bg-sky-950/20">
@@ -354,7 +354,7 @@ const ActivityLogPage: React.FC = () => {
                                 Next
                               </p>
                               <p className="mt-1 text-sm font-bold text-adapt-navy dark:text-gray-100">
-                                {item.nextStep || '—'}
+                                {item.nextStep || 'No next step'}
                               </p>
                             </div>
                           </div>

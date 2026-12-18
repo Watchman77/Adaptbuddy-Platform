@@ -17,7 +17,7 @@ export const UK_GENDER_FIELD_HINT =
   'How you identify. This is separate from sex and is collected using UK NHS gender identity categories.';
 
 export function formatUkGender(value: string | null | undefined): string {
-  if (!value) return '—';
+  if (!value) return 'Not recorded';
   const match = UK_GENDER_OPTIONS.find((o) => o.value === value);
   if (match) return match.label;
   // Legacy values from before sex/gender split

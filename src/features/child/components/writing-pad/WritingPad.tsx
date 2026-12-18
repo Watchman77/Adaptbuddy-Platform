@@ -355,7 +355,7 @@ const WritingPad: React.FC<WritingPadProps> = ({
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-gray-400 sm:text-base">
                 {hasDysgraphia
-                  ? 'Express yourself your way — type, speak, or take your time. There is no rush here.'
+                  ? 'Type or speak to express yourself in your own way. Take your time.'
                   : 'A calm place to gather your thoughts. Type freely, use your voice, or listen back.'}
               </p>
             </div>
@@ -379,8 +379,7 @@ const WritingPad: React.FC<WritingPadProps> = ({
           >
             <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-violet-500" aria-hidden />
             <p className="text-sm text-violet-900 dark:text-violet-100">
-              Try <span className="font-semibold">voice typing</span> or wider line spacing — tools
-              are here to support how <em>you</em> write best.
+              Try <span className="font-semibold">voice typing</span> or wider line spacing to find what helps <em>you</em> write comfortably.
             </p>
           </div>
         )}

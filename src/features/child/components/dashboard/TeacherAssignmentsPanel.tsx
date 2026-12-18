@@ -90,7 +90,7 @@ const ReadyTeacherAssignmentsPanel: React.FC<TeacherAssignmentsPanelProps> = ({ 
             <span className={`h-fit rounded-full px-3 py-1 text-xs font-black ${done ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200'}`}>{statusLabels[assignment.status]}</span>
           </div>
           {assignment.supportTools.length > 0 && <div className="mt-4">
-            <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">Suggested supports — not a record of tools used</p>
+            <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">Suggested supports for the task. This list does not record which tools you used.</p>
             <div className="mt-2 flex flex-wrap gap-2">{assignment.supportTools.map(tool => <span key={tool} className="rounded-full bg-white px-3 py-1 text-xs font-black text-adapt-indigo dark:bg-gray-900 dark:text-adapt-cyan">{supportLabels[tool] ?? tool.replace(/_/g, ' ')}</span>)}</div>
           </div>}
           <p className="mt-3 text-xs text-slate-600 dark:text-slate-300">Done records your own task update, not a teacher assessment.</p>
@@ -121,7 +121,7 @@ const ReadyTeacherAssignmentsPanel: React.FC<TeacherAssignmentsPanelProps> = ({ 
 const TeacherAssignmentsPanel: React.FC<TeacherAssignmentsPanelProps> = props => {
   const access = useChildProgressReadAccess();
   const isGuest = useAuthStore(value => value.isGuest);
-  if (isGuest) return <section className={PANEL}><p role="status">Demo mode — real teacher tasks are not loaded or saved.</p></section>;
+  if (isGuest) return <section className={PANEL}><p role="status">Demo mode. The app does not load or save real teacher tasks here.</p></section>;
   if (!props.childId || props.childId !== access.childId || !access.isReady) {
     return <section className={PANEL}><p role="status">Teacher tasks are available after your child account is ready.</p></section>;
   }

@@ -92,7 +92,7 @@ test('the paused placement modal excludes hidden controls from its focus loop', 
 
 test('the movement stop remains accessible inside the paused modal', () => {
   openTool('Gross Motor Galaxy'); click('Try a seated action'); MOVEMENT_CHECKS.forEach(check); click('Open selected card'); click('Pause this practice');
-  const stop = screen.getByRole('button', { name: 'Stop — I need rest or help' }); stop.focus();
+  const stop = screen.getByRole('button', { name: 'Stop for rest or help' }); stop.focus();
   fireEvent.keyDown(stop, { key: 'Tab' }); expect(screen.getByRole('button', { name: 'Close activity' })).toHaveFocus();
   fireEvent.click(stop); expect(screen.getByText(/No message or alert has been sent/)).toBeInTheDocument();
   expect(useChildProgressStore.getState().completions).toHaveLength(0);

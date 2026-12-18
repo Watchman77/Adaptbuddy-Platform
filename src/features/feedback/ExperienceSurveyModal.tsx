@@ -112,7 +112,7 @@ const ExperienceSurveyModal: React.FC<ExperienceSurveyModalProps> = ({ open, onC
         wishTitle: 'What features would you like to see?',
         improvePlaceholder: 'Navigation, language load, classroom flow, reporting…',
         wishPlaceholder: 'Expected features, integrations, or support tools…',
-        successTitle: 'Thank you — we heard you',
+        successTitle: 'Thank you for sharing your feedback',
         successBody: 'Your feedback helps us prioritise clearer, calmer, more inclusive experiences.',
       };
 
@@ -369,7 +369,7 @@ const ExperienceSurveyModal: React.FC<ExperienceSurveyModalProps> = ({ open, onC
               </h3>
               <p className="text-sm leading-relaxed text-adapt-navy/70 dark:text-gray-300">
                 {isGuest
-                  ? 'You are browsing as a guest. Leave a name and email if you want a reply — otherwise we still record your visitor ID for admin follow-up.'
+                  ? 'You are browsing as a guest. Leave a name and email if you want a reply. We record your visitor ID for admin follow-up either way.'
                   : 'We attach your account details so admins can recognise your feedback and reply if needed.'}
               </p>
               <div className="grid gap-3 sm:grid-cols-2">

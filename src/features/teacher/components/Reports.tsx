@@ -327,7 +327,7 @@ const ReportsForSession: React.FC<{ session: TeacherReportSession }> = ({ sessio
       : ['- No shared support signals in this range.'];
 
     const plan = [
-      session.guest ? 'AdaptBuddy Learner Support Plan — FICTIONAL DEMO' : 'AdaptBuddy Learner Support Plan',
+      session.guest ? 'AdaptBuddy Learner Support Plan (FICTIONAL DEMO)' : 'AdaptBuddy Learner Support Plan',
       REPORT_SCOPE_NOTE,
       REPORT_STATUS_NOTE,
       `Generated: ${reportGeneratedAt}`,
@@ -391,7 +391,7 @@ const ReportsForSession: React.FC<{ session: TeacherReportSession }> = ({ sessio
         <TeacherHubNav />
       </div>
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        {session.guest && <p role="status" className="rounded-xl border-2 border-sky-300 p-4 font-bold">Teacher demo — fictional records, no real school task reads.</p>}
+        {session.guest && <p role="status" className="rounded-xl border-2 border-sky-300 p-4 font-bold">Teacher demo. These are fictional records. The app does not read real school tasks here.</p>}
         <p className="rounded-xl border border-slate-300 p-4 text-sm dark:text-slate-200">{REPORT_SCOPE_NOTE} Snapshot loaded: {reportGeneratedAt}.</p>
         <p className="rounded-xl border border-slate-300 p-4 text-sm dark:text-slate-200">{REPORT_STATUS_NOTE}</p>
         {!summary.classes.length && <p role="status">No classes returned for this account. This does not establish that no other school connection exists.</p>}
@@ -511,7 +511,7 @@ const ReportsForSession: React.FC<{ session: TeacherReportSession }> = ({ sessio
           />
           <ReportMetric
             label="Recorded completion"
-            value={getCompletionRate(classAssignments) === null ? '—' : `${getCompletionRate(classAssignments)}%`}
+            value={getCompletionRate(classAssignments) === null ? 'Not available' : `${getCompletionRate(classAssignments)}%`}
             detail={`${completed}/${assigned} visible learner-task pairs; ${taskTotals.unreturned} with no status returned`}
             icon={CheckCircle2}
             tone="bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200"
@@ -519,7 +519,7 @@ const ReportsForSession: React.FC<{ session: TeacherReportSession }> = ({ sessio
           <ReportMetric
             label="Need help"
             value={helpRequests}
-            detail="Returned help statuses—not a seen receipt"
+            detail="Returned help statuses. The count does not indicate whether anyone has seen a request."
             icon={AlertTriangle}
             tone="bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
           />

@@ -15,7 +15,7 @@ export const UK_SEX_FIELD_HINT =
   'Sex recorded at birth or on legal documents (UK ONS / NHS categories). Separate from gender identity.';
 
 export function formatUkSex(value: string | null | undefined): string {
-  if (!value) return '—';
+  if (!value) return 'Not recorded';
   const match = UK_SEX_OPTIONS.find((o) => o.value === value);
   if (match) return match.label;
   return value.replace(/_/g, ' ');

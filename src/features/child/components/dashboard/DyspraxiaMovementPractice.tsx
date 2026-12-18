@@ -59,7 +59,7 @@ const DyspraxiaMovementPractice: React.FC<{
   return <div className="min-w-0 space-y-4">
     <p className={PANEL}>You do not need to move to take part. Read, imagine, rest or ask for help. There is no standing, balancing, countdown or movement score.</p>
     <p className="text-sm">Before trying an action, use your usual support and check with a trusted adult. Follow any advice from your own care team. If you are unsure, unwell, dizzy, in pain or uncomfortable, choose read-only or stop. Do not change seats or equipment for this activity.</p>
-    <button type="button" className={`${CONTROL} w-full`} onClick={stop}>Stop — I need rest or help</button>
+    <button type="button" className={`${CONTROL} w-full`} onClick={stop}>Stop for rest or help</button>
     {stopped ? <div className={PANEL}>
       <p role="status">You stopped. Rest in your usual comfortable position. Speak to a trusted adult if anything hurts or feels wrong. No message or alert has been sent.</p>
       <button type="button" className={`${CONTROL} mt-3`} disabled={paused} onClick={() => {
@@ -93,8 +93,8 @@ const DyspraxiaMovementPractice: React.FC<{
       {!opened ? <button type="button" className={`${CONTROL} w-full`} disabled={!safeToOpen} onClick={() => {
         if (canInteract() && safeToOpen) { setOpened(true); setNotice(''); }
       }}>Open selected card</button> : <section className={`${PANEL} space-y-4`} aria-label="Open movement card">
-        <h3 className="font-bold">{card.title} — step {step + 1} of 3</h3>
-        <p className="font-semibold">{mode === 'read' ? 'Read or imagine only — no movement is required.' : 'An optional seated action. Only do what is comfortable; you can rest instead.'}</p>
+        <h3 className="font-bold">{card.title} (step {step + 1} of 3)</h3>
+        <p className="font-semibold">{mode === 'read' ? 'Just read or imagine the movement.' : 'An optional seated action. Only do what is comfortable; you can rest instead.'}</p>
         <p data-testid="movement-step">{card.steps[step]}</p>
         <button type="button" className={CONTROL} disabled={explored.includes(step)} onClick={() => {
           if (!canInteract() || !safeToOpen || explored.includes(step)) return;

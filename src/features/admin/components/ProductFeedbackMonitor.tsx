@@ -440,7 +440,7 @@ const ProductFeedbackMonitor: React.FC = () => {
                           <p>
                             <span className="font-black uppercase tracking-wide text-cyan-300">Avg comfort</span>
                             <br />
-                            {String(item.metadata.averageComfort ?? '—')}/5
+                            {item.metadata.averageComfort == null ? 'Not recorded' : `${String(item.metadata.averageComfort)}/5`}
                           </p>
                           <p>
                             <span className="font-black uppercase tracking-wide text-cyan-300">Overall</span>

@@ -173,7 +173,7 @@ describe('Dyspraxia movement cards', () => {
   });
   test('stopping never awards completion and locks seated actions for the rest of this launch', () => {
     const { done } = mount(GROSS); enableMovement(); exploreCard('I tried a comfortable seated action');
-    click('Stop — I need rest or help'); expect(done).not.toHaveBeenCalled();
+    click('Stop for rest or help'); expect(done).not.toHaveBeenCalled();
     expect(screen.getByText(/No message or alert has been sent/)).toBeInTheDocument();
     click('Continue with a read-only card'); expect(screen.getByRole('button', { name: 'Try a seated action' })).toBeDisabled();
     click('Reset movement card'); expect(screen.getByRole('button', { name: 'Try a seated action' })).toBeDisabled();
@@ -181,7 +181,7 @@ describe('Dyspraxia movement cards', () => {
   });
   test('stop remains available during pause while continuation cannot restart early', () => {
     const { done } = mount(GROSS); enableMovement(); click('Open selected card'); click('Pause this practice');
-    click('Stop — I need rest or help'); expect(screen.getByRole('button', { name: 'Continue with a read-only card' })).toBeDisabled();
+    click('Stop for rest or help'); expect(screen.getByRole('button', { name: 'Continue with a read-only card' })).toBeDisabled();
     expect(done).not.toHaveBeenCalled(); click('Continue this practice'); click('Continue with a read-only card');
     expect(screen.getByRole('button', { name: 'Try a seated action' })).toBeDisabled();
   });

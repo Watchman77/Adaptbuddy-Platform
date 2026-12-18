@@ -183,7 +183,7 @@ export const DEFAULT_CLASS_SESSION_SETTINGS: ClassSessionSettings = {
 export const DEFAULT_LAUNCH_CLASSROOM_CONFIG: LaunchClassroomConfig = {
   ...DEFAULT_CLASS_SESSION_SETTINGS,
   focusTitle: 'Our classroom is live',
-  focusMessage: 'Join when you feel ready — we will take it step by step.',
+  focusMessage: 'Join when you feel ready. We will take it step by step.',
 };
 
 export const ACTIVITY_MODE_LABELS: Record<ClassActivityMode, string> = {
