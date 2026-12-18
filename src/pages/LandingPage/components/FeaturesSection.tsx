@@ -30,7 +30,7 @@ const features = [
   {
     icon: Activity,
     title: 'Wellbeing Analytics',
-    description: 'Trends and insights that feel supportive — never overwhelming or clinical.',
+    description: 'Clear, supportive wellbeing trends in everyday language.',
     color: 'bg-cyan-100 text-cyan-600',
   },
   {
@@ -46,7 +46,7 @@ const FeaturesSection: React.FC = () => (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <p className="text-xs font-semibold uppercase tracking-widest text-adapt-indigo">What&apos;s inside</p>
       <h2 className="mt-3 max-w-2xl text-3xl font-bold text-adapt-navy sm:text-4xl">
-        Designed to reduce cognitive load - not add to it.
+        Designed to reduce cognitive load.
       </h2>
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 [perspective:1200px]">
         {features.map((feature) => (

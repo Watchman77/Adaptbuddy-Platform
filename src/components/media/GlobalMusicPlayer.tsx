@@ -41,7 +41,7 @@ const GlobalMusicPlayer: React.FC = () => {
             ? 'pointer-events-none scale-75 opacity-0'
             : 'scale-100 opacity-100'
         }`}
-        aria-label={playing ? 'Show music player — now playing' : 'Show music player'}
+        aria-label={playing ? 'Show music player (now playing)' : 'Show music player'}
         aria-expanded={expanded}
       >
         <Music2 className="h-6 w-6" aria-hidden />

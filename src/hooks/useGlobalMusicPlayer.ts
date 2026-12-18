@@ -58,7 +58,7 @@ export function useGlobalMusicPlayer({
         ...GLOBAL_YOUTUBE_STREAM,
         title: 'AdaptBuddy calm ambient (fallback)',
         sourceLabel: youtube.error
-          ? 'Ambient stream — open YouTube live'
+          ? 'Open the ambient stream on YouTube'
           : audio.currentStream.sourceLabel,
       },
     };

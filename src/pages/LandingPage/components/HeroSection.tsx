@@ -22,9 +22,8 @@ const HeroSection: React.FC = () => {
             for every kind of mind.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
-            AdaptBuddy is an AI-powered platform for emotional safety, sensory comfort, and
-            adaptive learning — built for neurodiverse children, caring parents, and thoughtful
-            educators.
+            AdaptBuddy is an AI-powered platform for neurodiverse children, parents, and educators.
+            It supports emotional safety, sensory comfort, and adaptive learning.
           </p>
 
           <span className="mt-8 flex flex-wrap items-center gap-4 block">
