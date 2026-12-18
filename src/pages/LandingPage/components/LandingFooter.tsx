@@ -11,7 +11,7 @@ const LandingFooter: React.FC = () => (
   <footer className="border-t border-slate-200/80 bg-white/60 py-10 backdrop-blur-sm">
     <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
       <div className="space-y-1 text-center text-sm text-slate-600 sm:text-left">
-        <p>© {new Date().getFullYear()} AdaptBuddy — built with care.</p>
+        <p>© {new Date().getFullYear()} AdaptBuddy. Built with care.</p>
         <p>
           ADAPTBUDDY LTD is registered in England and Wales. Company number:{' '}
           <a

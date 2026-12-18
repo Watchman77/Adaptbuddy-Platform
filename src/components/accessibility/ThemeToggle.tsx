@@ -110,7 +110,7 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ variant = 'floating' }) => {
               id="theme-hint-text"
               className="text-xs font-semibold leading-snug text-adapt-navy dark:text-gray-100 sepia:text-amber-950"
             >
-              Choose a theme that feels comfortable — light, dark, or calm sepia.
+              Pick light, dark, or calm sepia to make the screen more comfortable.
             </p>
             <button
               type="button"
