@@ -14,7 +14,7 @@ const TeacherTaskRecordList: React.FC<{ assignments: TeacherAssignment[]; classS
       <details className="mt-3">
         <summary className="min-h-12 cursor-pointer rounded-lg p-3 font-semibold focus-visible:outline focus-visible:outline-2">View learner records for {a.title}</summary>
         {a.learnerProgress.length ? <ul className="mt-2 space-y-3">{a.learnerProgress.map(r => <li key={r.childId} className="break-words rounded-xl bg-white p-3 dark:bg-gray-900">
-          <p><strong>{r.childName}</strong> — {taskStatusLabel(r)}</p>
+          <p><strong>{r.childName}</strong>{' '}&middot; {taskStatusLabel(r)}</p>
           <p className="mt-1 text-sm">Recorded support use: {recordedSupports(r).length ? recordedSupports(r).map(reportSupportLabel).join(', ') : 'No support use returned'}</p>
           {r.hasRecordedUpdate === true && r.moodAfterTask && <p className="mt-1 text-sm">Optional shared task feeling: {reportSupportLabel(r.moodAfterTask)}</p>}
           <p className="mt-1 text-sm">Status timestamp: {r.hasRecordedUpdate === true && r.updatedAt ? new Date(r.updatedAt).toLocaleString('en-GB') : 'Not returned'}</p>

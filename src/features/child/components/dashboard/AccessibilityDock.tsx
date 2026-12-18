@@ -86,7 +86,7 @@ const AccessibilityDock: React.FC<AccessibilityDockProps> = ({ neuroTypes }) => 
           Accessibility Toolkit
         </h2>
         <p className="text-sm text-slate-500 dark:text-gray-400">
-          One-tap tools matched to your profile — always within reach
+          Open tools matched to your profile with one tap.
         </p>
       </div>
 

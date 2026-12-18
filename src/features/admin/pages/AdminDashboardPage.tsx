@@ -177,7 +177,7 @@ const AdminDashboardPage: React.FC = () => {
             />
             <AdminStatCard
               label="Avg age"
-              value={analytics.avg_age ?? '—'}
+              value={analytics.avg_age ?? 'Not available'}
               sub={`${analytics.onboarding_complete} neuro onboarded`}
               icon={UserX}
               accent="from-slate-500/20 to-gray-500/10"

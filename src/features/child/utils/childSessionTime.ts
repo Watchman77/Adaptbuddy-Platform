@@ -86,12 +86,12 @@ export function getVisitComparison(
   if (diff < 0) {
     return {
       ahead: false,
-      message: `${formatSessionDuration(Math.abs(diff))} to match last visit — keep going!`,
+      message: `${formatSessionDuration(Math.abs(diff))} to match your last visit. Keep going!`,
     };
   }
   return {
     ahead: true,
-    message: 'You matched last visit — can you go further?',
+    message: 'You matched your last visit. Can you go a little further?',
   };
 }
 

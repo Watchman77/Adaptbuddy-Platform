@@ -56,7 +56,7 @@ function Connections({ userId, child }: { userId: string; child: boolean }) {
     <ul className="space-y-3" aria-label="Support connections">
       {contacts.map(contact => <li key={contact.id} className="space-y-2 rounded-xl border border-slate-200 p-3">
         <p className="font-semibold">{child ? contact.name : `Invitation from ${contact.child_name || 'a child'}`}</p>
-        <p className="text-sm">{contact.status === 'connected' ? 'Accepted — support requests only' : contact.status === 'pending' ? 'Awaiting acceptance' : contact.status}</p>
+        <p className="text-sm">{contact.status === 'connected' ? 'Accepted (support requests only)' : contact.status === 'pending' ? 'Awaiting acceptance' : contact.status}</p>
         {child && <p className="text-sm">{contact.email}</p>}
         {!child && contact.status === 'pending' && <div className="flex flex-wrap gap-2">
           <button type="button" className={buttonClass} disabled={busy || !adultConfirmed} onClick={() => void act(() => respondToSupportInvitation(contact.id, true, adultConfirmed), 'Invitation accepted for support requests only.')}>Accept invitation</button>
@@ -86,9 +86,9 @@ function Connections({ userId, child }: { userId: string; child: boolean }) {
     <div className="space-y-3"><h3 className="font-bold">{child ? 'Your support records' : 'Requests addressed to you'}</h3>
       {!busy && !error && requests.length === 0 && <p>No support records yet.</p>}
       {requests.map(request => <article key={request.id} className="space-y-2 rounded-xl border border-slate-200 p-3">
-        <p className="font-semibold">{child ? 'You recorded a request for support' : `${request.child_name || 'A child'} asked for support`}{request.urgent ? ' — urgent' : ''}</p>
+        <p className="font-semibold">{child ? 'You recorded a request for support' : `${request.child_name || 'A child'} asked for support`}{request.urgent ? ' (urgent)' : ''}</p>
         <p className="text-sm">{new Date(request.created_at).toLocaleString()}</p>
-        <p className="text-sm">{request.contact_id ? `${request.adult_name || 'Selected adult'}${request.connection_active ? '' : ' — connection ended; access removed'}` : 'Private record — only you can see it'}</p>
+        <p className="text-sm">{request.contact_id ? `${request.adult_name || 'Selected adult'}${request.connection_active ? '' : ' (connection ended and access removed)'}` : 'Private record. Only you can see it.'}</p>
         <p className="text-sm">{request.seen_at ? `Marked as seen ${new Date(request.seen_at).toLocaleString()}. This does not confirm that help was provided.` : 'Not marked as seen.'}</p>
         {!child && !request.seen_at && <button type="button" className={buttonClass} disabled={busy} onClick={() => void act(() => acknowledgeSupportRequest(request.id), 'Marked as seen. Please contact the child directly to offer support.')}>Mark as seen</button>}
       </article>)}

@@ -147,7 +147,7 @@ export function useYouTubeMusicPlayer({
     setLoading(false);
     setError(
       code === 101 || code === 150
-        ? 'This live stream cannot be embedded here — switching to ambient audio.'
+        ? 'This live stream cannot play here. Switching to ambient audio.'
         : `Unable to load the live stream (error ${code}).`,
     );
     setPlaying(false);

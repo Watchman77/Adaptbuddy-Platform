@@ -282,7 +282,7 @@ const AdminUsersPage: React.FC = () => {
                   >
                     <td className="px-4 py-3">
                       <p className="font-semibold text-gray-100">
-                        {profile.full_name || '—'}
+                        {profile.full_name || 'Name not set'}
                       </p>
                       <p className="text-xs text-gray-500">{profile.email}</p>
                     </td>
@@ -294,7 +294,7 @@ const AdminUsersPage: React.FC = () => {
                       </span>
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-cyan-300">
-                      {profile.buddy_id || '—'}
+                      {profile.buddy_id || 'Not assigned'}
                     </td>
                     <td className="px-4 py-3">
                       <div className="space-y-1">
@@ -318,7 +318,7 @@ const AdminUsersPage: React.FC = () => {
                         ? `${linkedChildren} child${linkedChildren === 1 ? '' : 'ren'}`
                         : profile.role === 'child'
                           ? `${linkedParents} adult${linkedParents === 1 ? '' : 's'}`
-                          : '—'}
+                          : 'Not applicable'}
                     </td>
                     <td className="px-4 py-3 text-gray-400">
                       {formatUkSex(profile.sex)}
@@ -326,7 +326,7 @@ const AdminUsersPage: React.FC = () => {
                     <td className="px-4 py-3 text-gray-400">
                       {formatUkGender(profile.gender)}
                     </td>
-                    <td className="px-4 py-3 text-gray-400">{profile.age ?? '—'}</td>
+                    <td className="px-4 py-3 text-gray-400">{profile.age ?? 'Not recorded'}</td>
                     <td className="px-4 py-3 capitalize text-gray-400">
                       {profile.status ?? 'active'}
                     </td>

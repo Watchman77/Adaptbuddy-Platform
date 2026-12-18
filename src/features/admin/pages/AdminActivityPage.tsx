@@ -334,7 +334,7 @@ const AdminActivityDashboard: React.FC = () => {
                     </span>
                   </div>
                   <p className="mt-1 truncate font-mono text-xs text-indigo-200">
-                    {session.current_path || session.entry_path || '—'}
+                    {session.current_path || session.entry_path || 'Not recorded'}
                   </p>
                   {session.current_title && (
                     <p className="truncate text-[11px] text-gray-500">{session.current_title}</p>

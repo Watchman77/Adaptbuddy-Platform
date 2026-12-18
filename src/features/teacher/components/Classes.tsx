@@ -162,7 +162,7 @@ const ClassTile: React.FC<{
 
     {!isLive && (
       <p className="mt-4 rounded-2xl bg-slate-50 p-3 text-sm leading-6 text-slate-500 dark:bg-gray-950 dark:text-gray-400">
-        Launch when you are ready — learners will see a Join button on their dashboard.
+        Launch when you are ready. Learners will see a Join button on their dashboard.
       </p>
     )}
   </article>

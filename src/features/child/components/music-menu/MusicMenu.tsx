@@ -393,7 +393,7 @@ const MusicMenu: React.FC = () => {
               <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-sky-500" aria-hidden />
               <p className="text-sm text-sky-900 dark:text-sky-100">
                 Gentle sounds can help when the world feels loud. Try{' '}
-                <span className="font-semibold">Gentle Rain</span> — a soft place to start.
+                Start with <span className="font-semibold">Gentle Rain</span> for a soft sound.
               </p>
             </div>
             <div className="flex gap-2">
@@ -429,7 +429,7 @@ const MusicMenu: React.FC = () => {
               Session timer
             </h2>
             <span className="text-xs text-slate-500 dark:text-gray-400">
-              — sounds fade when time is up
+              (sounds fade when time is up)
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -505,7 +505,7 @@ const MusicMenu: React.FC = () => {
                 Choose your soundscape
               </h2>
               <p className="text-sm text-slate-500 dark:text-gray-400">
-                Tap any card to play — sounds loop softly until you pause
+                Tap any card to play. Sounds loop softly until you pause.
               </p>
             </div>
           </div>

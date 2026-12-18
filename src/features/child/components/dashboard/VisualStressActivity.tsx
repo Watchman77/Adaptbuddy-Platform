@@ -205,7 +205,7 @@ const ScreenBreak: React.FC<ToolProps> = ({ onFinish }) => {
       <button type="button" className={`${COMFORT_BUTTON} w-full bg-indigo-700 text-white`} disabled={!canRecord} onClick={() => {
         setRunning(false);
         onFinish(mode === 'timed' ? Math.min(20, clock.read()) : clock.read());
-      }}>I took my break — record it</button>
+      }}>I took my break</button>
     </div>
   );
 };

@@ -42,7 +42,7 @@ const DashboardHero: React.FC<DashboardHeroProps> = ({ firstName, neuroTypes, to
             <span className="dash-shimmer-text">alive today</span>
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-gray-400 sm:text-base">
-            Every activity below is hand-picked for your brain profile — calm, clear, and made just for you.
+            These calm, clear activities were chosen for your profile.
           </p>
 
           <div className="mt-5 flex flex-wrap gap-2">

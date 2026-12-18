@@ -92,7 +92,7 @@ for (const source of [moodPanel, conversationPanel]) {
   mustMatch(source, /SupportRequestAction/, 'Support surfaces must use the recipient-aware action.');
 }
 mustMatch(requestAction, /Record support request/, 'The action must describe recording.');
-mustMatch(requestAction, /Only me — private record/, 'Private recording must be an explicit option.');
+mustMatch(requestAction, /Only me \(private record\)/, 'Private recording must be an explicit option.');
 mustMatch(requestAction, /recipient \|\| null/, 'The chosen recipient must reach the shared service boundary.');
 mustMatch(requestAction, /does not confirm they have seen it/, 'Recorded requests must not imply adult acknowledgement.');
 mustMatch(requestAction, /no guaranteed response time/, 'Unstaffed recording must not promise a response.');

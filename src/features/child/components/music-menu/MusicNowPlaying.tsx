@@ -59,7 +59,7 @@ const MusicNowPlaying: React.FC<MusicNowPlayingProps> = ({
               {track.name}
             </h2>
             <p className="text-sm text-slate-500 dark:text-gray-400">
-              {isPlaying ? 'Let the sound wash over you' : 'Paused — take your time'}
+              {isPlaying ? 'Let the sound wash over you' : 'Paused. Take your time.'}
             </p>
             {timeRemaining !== null && timeRemaining > 0 && (
               <p className="mt-1 text-xs font-semibold tabular-nums text-adapt-purple dark:text-adapt-cyan">

@@ -6,7 +6,7 @@ export class RecommendationEngine {
     {
       id: 'vis-math-001',
       title: 'Visual Math Puzzles',
-      description: 'Pattern recognition with color-coded number blocks — no timed pressure',
+      description: 'Spot patterns with colour-coded number blocks at your own pace.',
       learningStyle: 'visual',
       difficulty: 4,
       estimatedTime: 15,
@@ -17,7 +17,7 @@ export class RecommendationEngine {
     {
       id: 'aud-story-002',
       title: 'Audio Story Builder',
-      description: 'Build stories with voice + sound effects — Lexy-style multisensory literacy',
+      description: 'Build stories using your voice and sound effects.',
       learningStyle: 'auditory',
       difficulty: 3,
       estimatedTime: 20,
@@ -28,7 +28,7 @@ export class RecommendationEngine {
     {
       id: 'kin-motor-003',
       title: 'Fine Motor Challenge',
-      description: 'Tracing paths and precision taps — OT-inspired motor grading',
+      description: 'Practise tracing paths and tapping targets as the challenge changes.',
       learningStyle: 'kinesthetic',
       difficulty: 5,
       estimatedTime: 10,
@@ -39,7 +39,7 @@ export class RecommendationEngine {
     {
       id: 'soc-emo-004',
       title: 'Emotion Charades',
-      description: 'Recognize feelings through visual cards — social story inspired',
+      description: 'Use picture cards and short stories to recognise feelings.',
       learningStyle: 'social',
       difficulty: 3,
       estimatedTime: 25,
@@ -61,7 +61,7 @@ export class RecommendationEngine {
     {
       id: 'read-comfort-006',
       title: 'Comfort Read Mode',
-      description: 'Sepia overlay + OpenDyslexic font + read-aloud — Speechify-inspired',
+      description: 'Read with a sepia overlay, OpenDyslexic font and a read-aloud option.',
       learningStyle: 'auditory',
       difficulty: 2,
       estimatedTime: 15,
@@ -72,7 +72,7 @@ export class RecommendationEngine {
     {
       id: 'voice-grid-007',
       title: 'Voice Grid Express',
-      description: 'Tap-to-speak word tiles — AAC grid communication inspired',
+      description: 'Tap word tiles to hear them spoken.',
       learningStyle: 'auditory',
       difficulty: 3,
       estimatedTime: 12,
@@ -94,7 +94,7 @@ export class RecommendationEngine {
     {
       id: 'flex-create-009',
       title: 'Pressure-Free Create',
-      description: 'Open canvas with pause-anytime — tic-friendly flexible flow',
+      description: 'Create on an open canvas and pause whenever you need to.',
       learningStyle: 'kinesthetic',
       difficulty: 2,
       estimatedTime: 18,
@@ -105,7 +105,7 @@ export class RecommendationEngine {
     {
       id: 'mood-adapt-read-010',
       title: 'Mood-Adaptive Reading',
-      description: 'Story length adjusts to your energy — Vedyx Leap-style pacing',
+      description: 'Story length adjusts to how much energy you have.',
       learningStyle: 'visual',
       difficulty: 3,
       estimatedTime: 20,

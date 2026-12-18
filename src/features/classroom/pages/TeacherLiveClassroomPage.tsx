@@ -367,11 +367,11 @@ const TeacherLiveClassroomPage: React.FC = () => {
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl border border-white/60 bg-white/80 p-4 dark:border-gray-700 dark:bg-gray-900/80">
                   <p className="text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-300">Now</p>
-                  <p className="mt-1 font-bold text-adapt-navy dark:text-gray-100">{session.nowStep || '—'}</p>
+                  <p className="mt-1 font-bold text-adapt-navy dark:text-gray-100">{session.nowStep || 'No current step'}</p>
                 </div>
                 <div className="rounded-2xl border border-white/60 bg-white/80 p-4 dark:border-gray-700 dark:bg-gray-900/80">
                   <p className="text-xs font-black uppercase tracking-wider text-sky-600 dark:text-sky-300">Next</p>
-                  <p className="mt-1 font-bold text-adapt-navy dark:text-gray-100">{session.nextStep || '—'}</p>
+                  <p className="mt-1 font-bold text-adapt-navy dark:text-gray-100">{session.nextStep || 'No next step'}</p>
                 </div>
               </div>
             </section>

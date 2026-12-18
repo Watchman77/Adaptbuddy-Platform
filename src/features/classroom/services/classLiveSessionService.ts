@@ -25,6 +25,17 @@ interface GuestStore {
 
 const defaultGuestStore = (): GuestStore => ({ sessions: {}, participants: {} });
 
+function displayFocusMessage(message: string): string {
+  switch (message) {
+    case 'Join when you feel ready — we will take it step by step.':
+      return DEFAULT_LAUNCH_CLASSROOM_CONFIG.focusMessage;
+    case 'Take a breath — we will start together in a calm, friendly way.':
+      return 'Take a breath. We will start together in a calm, friendly way.';
+    default:
+      return message;
+  }
+}
+
 const readGuestStore = (): GuestStore => {
   try {
     const raw = localStorage.getItem(GUEST_STORAGE_KEY);
@@ -47,10 +58,8 @@ const mapSession = (row: Record<string, unknown>): ClassLiveSession => ({
   launchedAt: String(row.launchedAt ?? row.launched_at ?? new Date().toISOString()),
   endedAt: (row.endedAt ?? row.ended_at ?? null) as string | null,
   focusTitle: String(row.focusTitle ?? row.focus_title ?? 'Our classroom is live'),
-  focusMessage: String(
-    row.focusMessage ??
-      row.focus_message ??
-      'Join when you feel ready — we will take it step by step.',
+  focusMessage: displayFocusMessage(
+    String(row.focusMessage ?? row.focus_message ?? DEFAULT_LAUNCH_CLASSROOM_CONFIG.focusMessage),
   ),
   activityMode: (row.activityMode ?? row.activity_mode ?? 'welcome') as ClassActivityMode,
   nowStep: String(row.nowStep ?? row.now_step ?? ''),
@@ -368,7 +377,7 @@ export class ClassLiveSessionService {
             sessionStatus: session.status,
             activityMode: session.activityMode,
             focusTitle: session.focusTitle,
-            focusMessage: session.focusMessage,
+            focusMessage: displayFocusMessage(session.focusMessage),
             nowStep: session.nowStep,
             nextStep: session.nextStep,
             launchedAt: session.launchedAt,
@@ -429,7 +438,7 @@ export class ClassLiveSessionService {
         sessionStatus: (row.session_status as TeacherClassSessionHistoryItem['sessionStatus']) ?? 'ended',
         activityMode: (row.activity_mode as ClassActivityMode) ?? 'welcome',
         focusTitle: String(row.focus_title ?? 'Classroom session'),
-        focusMessage: String(row.focus_message ?? ''),
+        focusMessage: displayFocusMessage(String(row.focus_message ?? '')),
         nowStep: String(row.now_step ?? ''),
         nextStep: String(row.next_step ?? ''),
         launchedAt: String(row.launched_at),
@@ -520,7 +529,7 @@ export class ClassLiveSessionService {
               sessionStatus: session.status,
               activityMode: session.activityMode,
               focusTitle: session.focusTitle,
-              focusMessage: session.focusMessage,
+              focusMessage: displayFocusMessage(session.focusMessage),
               nowStep: session.nowStep,
               nextStep: session.nextStep,
               launchedAt: session.launchedAt,
@@ -563,7 +572,7 @@ export class ClassLiveSessionService {
       sessionStatus: (row.session_status as ChildClassSessionHistoryItem['sessionStatus']) ?? 'ended',
       activityMode: (row.activity_mode as ClassActivityMode) ?? 'welcome',
       focusTitle: String(row.focus_title ?? 'Classroom session'),
-      focusMessage: String(row.focus_message ?? ''),
+      focusMessage: displayFocusMessage(String(row.focus_message ?? '')),
       nowStep: String(row.now_step ?? ''),
       nextStep: String(row.next_step ?? ''),
       launchedAt: String(row.launched_at),
@@ -983,7 +992,10 @@ export class ClassLiveSessionService {
       const session = store.sessions[sessionId];
       if (!session) return null;
       return {
-        session: applyGuestSessionDefaults(session),
+        session: applyGuestSessionDefaults({
+          ...session,
+          focusMessage: displayFocusMessage(session.focusMessage),
+        }),
         classInfo: {
           className: session.classId === 'guest-class' ? 'Year 4 Maths' : 'Classroom',
           schoolName: 'AdaptBuddy Demo School',

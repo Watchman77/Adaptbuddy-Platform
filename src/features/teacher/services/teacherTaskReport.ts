@@ -1,6 +1,6 @@
 import type { TeacherAssignment, TeacherAssignmentLearnerProgress } from './teacherDashboardService';
 
-export const REPORT_SCOPE_NOTE = 'Snapshot of returned task records and currently visible learner-task pairs. Dates filter task due date, or creation date when no due date exists—not when a learner practised. This is not complete school history.';
+export const REPORT_SCOPE_NOTE = 'Snapshot of returned task records and currently visible learner-task pairs. The date filter uses the task due date, or its creation date if there is no due date. It does not use the date a learner practised. This is not complete school history.';
 export const REPORT_STATUS_NOTE = 'Completed and submitted are recorded task statuses, not teacher assessment or proof of mastery. A help record does not confirm that an adult has read or responded. Suggested tools are not evidence of support use.';
 export const reportSupportLabel = (value: string) => value.split('_').filter(Boolean).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
 export const taskStatusLabel = (row: TeacherAssignmentLearnerProgress) => row.hasRecordedUpdate === true
@@ -31,7 +31,7 @@ export const escapeTeacherCsv = (value: unknown): string => {
 };
 export const buildTeacherTaskCsv = (className: string, range: string, snapshotAt: string, assignments: TeacherAssignment[], demo = false): string => {
   const rows: unknown[][] = [
-    [demo ? 'AdaptBuddy fictional teacher task report — DEMO' : 'AdaptBuddy teacher task report'],
+    [demo ? 'AdaptBuddy fictional teacher task report (DEMO)' : 'AdaptBuddy teacher task report'],
     [`Snapshot loaded: ${snapshotAt}`], [REPORT_SCOPE_NOTE], [REPORT_STATUS_NOTE],
     ['Class','Date filter','Task','Learner','Recorded status','Suggested tools','Recorded support use','Optional shared task feeling','Status timestamp'],
   ];

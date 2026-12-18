@@ -149,7 +149,7 @@ const ChildClassroomPanel: React.FC<ChildClassroomPanelProps> = ({ childId }) =>
             <h2 className="text-lg font-extrabold text-adapt-navy dark:text-gray-100">My classroom</h2>
             <p className="text-sm text-slate-500 dark:text-gray-400">
               {hasLiveSession
-                ? 'Your teacher has opened a live classroom — you can join when ready.'
+                ? 'Your teacher has opened a live classroom. You can join when you are ready.'
                 : 'Classes connected to you or waiting for approval.'}
             </p>
           </div>

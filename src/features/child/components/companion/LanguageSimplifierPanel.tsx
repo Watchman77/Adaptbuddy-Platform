@@ -87,8 +87,8 @@ const LanguageSimplifierPanel: React.FC = () => {
   return (
     <div className="space-y-5">
       <p className="text-sm text-slate-600 dark:text-gray-400">
-        Paste something confusing — a homework instruction, a teacher message, or anything hard to
-        understand. AdaptBuddy will break it into clear steps.
+        Paste anything you find hard to understand, like a homework instruction or a message from your teacher.
+        AdaptBuddy will break it into clear steps.
       </p>
 
       {!isOpenAiConfigured && (

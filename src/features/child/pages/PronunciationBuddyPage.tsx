@@ -192,7 +192,7 @@ export const buildFeedback = (
   if (score >= 86) {
     return {
       tone: 'great',
-      title: 'Words matched — good practice',
+      title: 'Words matched. Good practice!',
       message: `The browser text matched "${item.phrase}". This is a word match, not a measure of speech clarity. Nice effort.`,
       score,
     };
@@ -201,7 +201,7 @@ export const buildFeedback = (
   if (score >= 60) {
     return {
       tone: 'steady',
-      title: 'Some words matched — keep going gently',
+      title: 'Some words matched. Keep going at your own pace.',
       message: `Some browser words matched. Recognition can make mistakes. Explore ${item.breakdown.join(' + ')} one part at a time if helpful.`,
       score,
     };
@@ -740,7 +740,7 @@ const PronunciationBuddyPage: React.FC = () => {
         />
         <label className="flex min-h-12 items-center gap-3 text-sm font-semibold">
           <input type="checkbox" checked={reducedMotion} onChange={event => setReducedMotion(event.target.checked)} />
-          Calm Motion — keep icons still
+          Keep icons still with Calm Motion
         </label>
         <p className="text-sm text-slate-600 dark:text-slate-300">
           Scores stay for encouragement. Self-check percentages reflect your confidence choice; browser percentages compare recognised words.
@@ -757,8 +757,8 @@ const PronunciationBuddyPage: React.FC = () => {
                   Pronunciation Buddy supports speech confidence, phonics and word practice. It does not diagnose speech
                   difficulties or replace professional speech and language therapy. Optional replay clips stay only in memory
                   in the open practice session and are not uploaded. Browser word checking is a separate opt-in and may process
-                  audio remotely. Practice history keeps the chosen item, method, score, support, confidence and time—not replay clips
-                  or the browser’s recognised words. Scores are encouragement/text matches, not a speech diagnosis.
+                  audio remotely. Practice history keeps the chosen item, method, score, support, confidence and time.
+                  It excludes replay clips and the words recognised by the browser. Scores are encouragement/text matches, not a speech diagnosis.
                 </p>
               </div>
             </div>

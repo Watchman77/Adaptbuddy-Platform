@@ -26,7 +26,7 @@ const ParentAssignmentSummaryPanel: React.FC<{
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h2 id="parent-school-tasks-title" className="text-xl font-extrabold text-adapt-navy dark:text-gray-100">Teacher assignment summary</h2>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{isDemo ? 'Fictional demo tasks — not a live school record.' : 'A snapshot of school-task records returned for this account. Refresh to check for changes.'}</p>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{isDemo ? 'Fictional demo tasks for practice.' : 'A snapshot of school-task records returned for this account. Refresh to check for changes.'}</p>
       </div>
       <button type="button" disabled={refreshing} onClick={onRefresh} className="min-h-12 rounded-xl border-2 border-slate-300 px-4 py-2 font-bold focus-visible:outline focus-visible:outline-2 dark:text-white">
         {refreshing ? 'Refreshing school tasks…' : 'Refresh school tasks'}

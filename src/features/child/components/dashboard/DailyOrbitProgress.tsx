@@ -58,7 +58,7 @@ const DailyOrbitProgress: React.FC<DailyOrbitProgressProps> = ({ activityIds, on
           <p className="text-sm text-slate-500 dark:text-gray-400">
             {totalActivities > 0
               ? `${completed} of ${totalActivities} missions complete`
-              : 'No tracked missions today — choose any ready support tool'}
+              : 'There are no tracked missions today. You can choose any available support tool.'}
           </p>
         </div>
         <button
@@ -146,12 +146,12 @@ const DailyOrbitProgress: React.FC<DailyOrbitProgressProps> = ({ activityIds, on
             )}
           </div>
           <p className="text-xl font-bold text-adapt-navy dark:text-gray-100">
-            {totalActivities > 0 ? `${completed}/${totalActivities}` : '—'}
+            {totalActivities > 0 ? `${completed}/${totalActivities}` : 'None'}
           </p>
           <p className="text-xs text-slate-500">Missions</p>
         </div>
         <div className="rounded-2xl bg-adapt-mist/80 p-4 text-center dark:bg-gray-800/80">
-          <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{isReady ? focusTimerMinutes : '—'}</p>
+          <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{isReady ? focusTimerMinutes : 'Loading'}</p>
           <p className="text-xs text-slate-500">Logged timer minutes</p>
         </div>
         <div className="rounded-2xl bg-adapt-mist/80 p-4 text-center dark:bg-gray-800/80">

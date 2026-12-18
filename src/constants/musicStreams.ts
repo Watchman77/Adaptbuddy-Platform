@@ -37,7 +37,7 @@ export function isGlobalMusicAutoplayRoute(pathname: string): boolean {
 export const MUSIC_STREAMS: MusicStream[] = [
   {
     id: 'somafm-groovesalad',
-    title: 'Groove Salad — ambient focus',
+    title: 'Groove Salad (ambient focus)',
     src: 'https://ice6.somafm.com/groovesalad-128-mp3',
     sourceUrl: 'https://somafm.com/groovesalad',
     sourceLabel: 'SomaFM Groove Salad',
@@ -45,7 +45,7 @@ export const MUSIC_STREAMS: MusicStream[] = [
   },
   {
     id: 'somafm-liquidbeat',
-    title: 'Liquid Beat — downtempo & hip hop',
+    title: 'Liquid Beat (downtempo and hip hop)',
     src: 'https://ice6.somafm.com/liquidbeat-128-mp3',
     sourceUrl: 'https://somafm.com/liquidbeat',
     sourceLabel: 'SomaFM Liquid Beat',
@@ -53,7 +53,7 @@ export const MUSIC_STREAMS: MusicStream[] = [
   },
   {
     id: 'somafm-defcon',
-    title: 'DEF CON Radio — chill electronic',
+    title: 'DEF CON Radio (chill electronic)',
     src: 'https://ice6.somafm.com/defcon-128-mp3',
     sourceUrl: 'https://somafm.com/defcon',
     sourceLabel: 'SomaFM DEF CON Radio',

@@ -87,14 +87,14 @@ export default function CalmBubble({ isCurrent, onClose, canRestoreFocus = isCur
   return <PracticeDialog titleId={titleId} onClose={onClose} canRestoreFocus={canRestoreFocus} className="calm-overlay">
     <div className="guidance-heading"><div><p className="guidance-eyebrow">ADAPTBUDDY · YOUR PACE</p><h2 id={titleId} tabIndex={-1} data-guidance-title>Calm Bubble</h2></div>
       <button type="button" className="guidance-button" onClick={onClose}>Close calm moment</button></div>
-    <div className="calm-scroll"><p className="guidance-intro">Breathe gently at a pace that feels comfortable—or just watch. You do not need to match the bubble. No breath holding or forced deep breaths.</p>
+    <div className="calm-scroll"><p className="guidance-intro">Breathe gently at a comfortable pace, or simply watch. You do not need to match the bubble. No breath holding or forced deep breaths.</p>
     <div className="calm-stage" data-still={motionOff ? 'true' : 'false'} data-running={status === 'running' ? 'true' : 'false'}>
       <div className="calm-orbit" aria-hidden="true"><div className="calm-orbit-inner" /></div>
       <div className="calm-bubble" data-testid="calm-bubble" aria-hidden="true" style={{ '--calm-scale': motionOff ? 1 : frame.scale } as React.CSSProperties}><div className="calm-bubble-shine" /></div>
       <div className="calm-caption"><p role="status" aria-live={spoken && status === 'running' ? 'off' : 'polite'}>{label}</p><span>{status === 'running' ? (watch ? 'You can simply look. There is nothing to get right.' : 'Comfort comes first. Stop whenever you need.') : 'No score. No pressure to finish.'}</span></div>
     </div>
     {pauseMessage && status === 'paused' && <p className="guidance-note">{pauseMessage}</p>}
-    <p className="calm-time" aria-live="off">{remaining === null ? 'No finish timer — stop whenever you choose' : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')} of chosen time remaining`}</p>
+    <p className="calm-time" aria-live="off">{remaining === null ? 'With no timer, you can stop whenever you choose.' : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')} of chosen time remaining`}</p>
     <fieldset className="calm-setup" disabled={status === 'running'}><legend>Choose your experience</legend>
       <label>Session length<select aria-label="Session length" value={duration} onChange={event => { if (!allowed()) return; reset(); setDuration(Number(event.target.value) as CalmDuration); }}><option value={60000}>1 minute</option><option value={120000}>2 minutes</option><option value={0}>No timer</option></select></label>
       <label>Visual circle pace<select aria-label="Visual circle pace" value={cycle} onChange={event => { if (!allowed()) return; reset(); setCycle(Number(event.target.value) as CalmCycle); }}><option value={6000}>6-second circle</option><option value={8000}>8-second circle</option><option value={10000}>10-second circle</option></select></label>

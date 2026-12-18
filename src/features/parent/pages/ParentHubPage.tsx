@@ -1531,7 +1531,7 @@ const ParentHubContent: React.FC<{ session: ParentHubSession }> = ({ session }) 
               className="mt-3 text-sm leading-6 text-slate-600 dark:text-gray-400"
             >
               This will disconnect <strong>{childPendingRemoval.childName}</strong> from your parent
-              dashboard. Their AdaptBuddy account and data stay safe — you can reconnect anytime using
+              dashboard. Their AdaptBuddy account and data stay safe. You can reconnect anytime using
               their Buddy ID.
             </p>
             {childPendingRemoval.buddyId && (

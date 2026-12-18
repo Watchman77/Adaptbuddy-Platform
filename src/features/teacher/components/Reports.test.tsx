@@ -42,7 +42,7 @@ test('returned task table shows missing status separately from not-started and u
 test('successful empty data is not a claim of no school history',async()=>{
   load.mockResolvedValue(teacherSnapshot({assignments:[]}));mount();await ready();
   expect(screen.getByText(/No task records returned for this class and date filter/)).toBeInTheDocument();
-  expect(screen.getByText('—')).toBeInTheDocument();
+  expect(screen.getByText('Not available')).toBeInTheDocument();
   expect(screen.queryByText(/No assignments have been sent/)).not.toBeInTheDocument();
 });
 test('successful empty classes is explicit and export stays unavailable',async()=>{
@@ -156,6 +156,6 @@ test('unmount cleans up a queued print and delayed data cannot restore a report'
 });
 test('a help record stays visible without a sent-alert or received-response claim',async()=>{
   load.mockResolvedValue(teacherSnapshot({assignments:[teacherTask({learnerProgress:[teacherLearner({status:'needs_help'})]})]}));
-  mount();await ready();expect(screen.getByText(/Returned help statuses—not a seen receipt/)).toBeInTheDocument();
+  mount();await ready();expect(screen.getByText(/The count does not indicate whether anyone has seen a request/)).toBeInTheDocument();
   expect(screen.queryByText(/alert sent/i)).not.toBeInTheDocument();
 });
