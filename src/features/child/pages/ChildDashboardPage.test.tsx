@@ -384,3 +384,29 @@ describe('ChildDashboardPage ADHD signal handoff', () => {
     }
   });
 });
+
+it('opens the autism communication board from the child dashboard and clears the phrase when closed', () => {
+  mockNeuroTypes = ['autism'];
+  prepareReadyChildScope('child-123', mockNeuroTypes);
+
+  try {
+    render(<MemoryRouter><ChildDashboardPage /></MemoryRouter>);
+
+    const trigger = screen.getByRole('button', { name: /communication cards/i });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'I need a break' }));
+    expect(screen.getByRole('heading', { name: 'I need a break' })).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Close support request form' })).not.toBeInTheDocument();
+
+    fireEvent.click(trigger);
+    expect(screen.queryByRole('heading', { name: 'Communication Help Board' })).not.toBeInTheDocument();
+    fireEvent.click(trigger);
+    expect(screen.queryByRole('heading', { name: 'I need a break' })).not.toBeInTheDocument();
+  } finally {
+    clearReadyChildScope();
+    mockNeuroTypes = ['adhd'];
+  }
+});
