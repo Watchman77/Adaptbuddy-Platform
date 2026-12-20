@@ -4,6 +4,7 @@ import { BookOpen, Hand, Heart, Mic2, Settings2, Sparkles } from 'lucide-react';
 import ChildDashboardNavbar from 'features/child/components/layout/ChildDashboardNavbar';
 import FeelingsJournal from 'features/child/components/journal/FeelingsJournal';
 import DashboardHero from 'features/child/components/dashboard/DashboardHero';
+import DashboardCommunicationCards from 'features/child/components/autism/DashboardCommunicationCards';
 import DailyOrbitProgress from 'features/child/components/dashboard/DailyOrbitProgress';
 import NeuroZoneCard from 'features/child/components/dashboard/NeuroZoneCard';
 import ProfileActivitySummary from 'features/child/components/dashboard/MetricsConstellation';
@@ -34,6 +35,7 @@ import {
 import { useChildProgressStore } from 'features/child/store/childProgressStore';
 import {
   getReadyChildProgressForOwner,
+  resolveChildScopeId,
   useChildProgressReadAccess,
 } from 'features/child/store/childProgressReadAccess';
 import { syncAdhdSupportSignal } from 'features/child/services/adhdSupportSignalService';
@@ -75,6 +77,12 @@ const ChildDashboardPage: React.FC = () => {
 
   const firstName = preferredName;
   const childId = authenticatedChildId ?? profile?.id ?? 'guest-child';
+  const childScopeId = resolveChildScopeId({
+    userId: user?.id ?? null,
+    profileId: profile?.id ?? null,
+    profileRole: profile?.role ?? null,
+    isGuest,
+  });
   const neuroTypes = useMemo(
     () => profile?.neuro_types ?? [],
     [profile?.neuro_types],
@@ -363,6 +371,9 @@ const ChildDashboardPage: React.FC = () => {
               <Hand className="h-7 w-7" aria-hidden />
               <span><strong>I need help</strong><small>Ask a trusted adult to check in</small></span>
             </button>
+            {childScopeId && neuroTypes.includes('autism') && (
+              <DashboardCommunicationCards key={childScopeId} ownerId={childScopeId} isGuest={isGuest} />
+            )}
           </div>
         </section>
 
